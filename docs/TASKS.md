@@ -2,7 +2,7 @@
 
 ## Epic 1: Foundation & Spec Setup
 - [x] **US-1.1:** Initialize repo structure, `AGENT.md`, `docs/`, and pinned `requirements.txt`.
-- [ ] **US-1.2:** Implement `app/schemas.py` and `app/validator.py` with unit tests (`tests/test_validator.py`).
+- [x] **US-1.2:** Implement `app/schemas.py` and `app/validator.py` with unit tests (`tests/test_validator.py`).
   - *AC:* Valid invoices return `approved`; math errors and confidence < 0.85 return `needs_review`.
 
 ## Epic 2: Core Extraction Engine & Persistence
