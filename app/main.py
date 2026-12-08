@@ -66,6 +66,7 @@ def health_check() -> dict[str, str]:
 )
 async def extract_invoice(
     file: UploadFile = File(...),
+    x_openai_api_key: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> InvoiceModel:
     """Upload PDF/image, parse via Docling, extract via Pydantic AI, audit, and persist."""
@@ -96,7 +97,7 @@ async def extract_invoice(
         tmp_path.unlink(missing_ok=True)
 
     try:
-        extraction = await extract_invoice_from_markdown(markdown)
+        extraction = await extract_invoice_from_markdown(markdown, api_key=x_openai_api_key)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,

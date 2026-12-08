@@ -76,7 +76,7 @@ def test_health_endpoint() -> None:
 def test_extract_valid_invoice_approved(db, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
 
-    async def fake_extract(_: str) -> InvoiceExtraction:
+    async def fake_extract(_: str, **__) -> InvoiceExtraction:
         return _sample()
 
     monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)
@@ -89,7 +89,7 @@ def test_extract_valid_invoice_approved(db, monkeypatch: pytest.MonkeyPatch) -> 
 def test_extract_flagged_then_approve(db, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
 
-    async def fake_extract(_: str) -> InvoiceExtraction:
+    async def fake_extract(_: str, **__) -> InvoiceExtraction:
         return _sample(total_amount=Decimal("999.00"), confidence=0.92)
 
     monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)

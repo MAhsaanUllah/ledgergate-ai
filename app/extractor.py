@@ -28,8 +28,21 @@ def build_extractor_agent(model_name: str | None = None) -> Any:
 async def extract_invoice_from_markdown(
     markdown: str,
     model_name: str | None = None,
+    api_key: str | None = None,
 ) -> InvoiceExtraction:
     """Extract a validated InvoiceExtraction object from document Markdown."""
-    agent = build_extractor_agent(model_name=model_name)
-    result = await agent.run(f"Extract invoice data from this Markdown:\n\n{markdown}")
-    return result.data
+    import os
+
+    prev = os.environ.get("OPENAI_API_KEY")
+    if api_key:
+        os.environ["OPENAI_API_KEY"] = api_key
+    try:
+        agent = build_extractor_agent(model_name=model_name)
+        result = await agent.run(f"Extract invoice data from this Markdown:\n\n{markdown}")
+        return result.data
+    finally:
+        if api_key:
+            if prev is None:
+                os.environ.pop("OPENAI_API_KEY", None)
+            else:
+                os.environ["OPENAI_API_KEY"] = prev

@@ -43,18 +43,48 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <label class="sr-only" for="apiKeyInput">Optional API Key</label>
-        <input
-          id="apiKeyInput"
-          type="password"
-          x-model="apiKey"
-          placeholder="X-API-Key (optional)"
-          class="hidden w-44 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:block"
-        />
+        <button
+          @click="showSettings = !showSettings"
+          :class="openaiKey ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+          class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition"
+          aria-label="Toggle API settings"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span x-text="openaiKey ? 'Temp Key Set' : 'Settings'"></span>
+        </button>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
           API Live
         </span>
+      </div>
+    </div>
+
+    <!-- Collapsible Temp API Settings Panel -->
+    <div x-show="showSettings" x-cloak class="border-t border-slate-200/80 bg-slate-50/90">
+      <div class="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:grid-cols-2 sm:px-6">
+        <div>
+          <label for="openaiKeyInput" class="block text-xs font-medium text-slate-700">Temp OpenAI API Key (browser memory only)</label>
+          <input
+            id="openaiKeyInput"
+            type="password"
+            x-model="openaiKey"
+            placeholder="sk-... (leave blank to use .env)"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+        </div>
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-medium text-slate-700">Webhook X-API-Key (optional)</label>
+          <input
+            id="apiKeyInput"
+            type="password"
+            x-model="apiKey"
+            placeholder="Optional X-API-Key header"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+        </div>
       </div>
     </div>
   </header>
@@ -263,6 +293,8 @@
         latest: null,
         tab: 'all',
         apiKey: '',
+        openaiKey: '',
+        showSettings: false,
         dragging: false,
         uploading: false,
         errorMsg: '',
@@ -284,7 +316,10 @@
         },
 
         headers() {
-          return this.apiKey ? { 'X-API-Key': this.apiKey } : {};
+          const h = {};
+          if (this.apiKey) h['X-API-Key'] = this.apiKey;
+          if (this.openaiKey) h['X-OpenAI-API-Key'] = this.openaiKey;
+          return h;
         },
         formatMoney(val) {
           return `$${Number(val).toFixed(2)}`;
