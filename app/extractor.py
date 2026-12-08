@@ -20,7 +20,7 @@ def build_extractor_agent(model_name: str | None = None) -> Any:
     settings = get_settings()
     return Agent(
         model=model_name or settings.llm_model,
-        result_type=InvoiceExtraction,
+        output_type=InvoiceExtraction,
         system_prompt=SYSTEM_PROMPT,
     )
 
@@ -39,7 +39,7 @@ async def extract_invoice_from_markdown(
     try:
         agent = build_extractor_agent(model_name=model_name)
         result = await agent.run(f"Extract invoice data from this Markdown:\n\n{markdown}")
-        return result.data
+        return result.output
     finally:
         if api_key:
             if prev is None:
