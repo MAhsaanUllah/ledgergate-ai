@@ -8,7 +8,7 @@
 ## Epic 2: Core Extraction Engine & Persistence
 - [x] **US-2.1:** Implement `app/parser.py` using Docling to convert PDF to Markdown.
 - [x] **US-2.2:** Implement `app/extractor.py` using Pydantic AI to return `InvoiceExtraction`.
-- [ ] **US-2.3:** Implement `app/db.py` (SQLAlchemy models for `invoices` table) and `app/main.py` REST endpoints.
+- [x] **US-2.3:** Implement `app/db.py` (SQLAlchemy models for `invoices` table) and `app/main.py` REST endpoints.
   - *AC:* `POST /api/v1/extract` processes a real PDF end-to-end and persists to DB.
 
 ## Epic 3: Frontend Dashboard (Tailwind + Alpine.js)

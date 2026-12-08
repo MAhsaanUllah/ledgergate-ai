@@ -1,6 +1,6 @@
 """Pydantic AI structured invoice extractor."""
 
-from pydantic_ai import Agent
+from typing import Any
 
 from app.config import get_settings
 from app.schemas import InvoiceExtraction
@@ -13,8 +13,10 @@ SYSTEM_PROMPT = (
 )
 
 
-def build_extractor_agent(model_name: str | None = None) -> Agent[None, InvoiceExtraction]:
+def build_extractor_agent(model_name: str | None = None) -> Any:
     """Create a Pydantic AI agent configured to output typed InvoiceExtraction."""
+    from pydantic_ai import Agent
+
     settings = get_settings()
     return Agent(
         model=model_name or settings.llm_model,
