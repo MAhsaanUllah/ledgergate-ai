@@ -191,12 +191,12 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
           </div>
-          <h2 class="mt-3 text-sm font-semibold text-slate-900">Ingest Vendor Invoice</h2>
-          <p class="mt-1 text-xs text-slate-500">Drop PDF, PNG, or JPG to run layout parse & math audit</p>
+          <h2 class="mt-3 text-sm font-semibold text-slate-900">Ingest Vendor Invoices</h2>
+          <p class="mt-1 text-xs text-slate-500">Drop one or multiple PDF, PNG, or JPG files</p>
 
           <label class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2">
-            <span x-text="uploading ? 'Auditing Document...' : 'Choose Document'"></span>
-            <input type="file" accept=".pdf,.png,.jpg,.jpeg" class="sr-only" @change="handleFileSelect($event)" :disabled="uploading" />
+            <span x-text="uploading ? uploadProgress : 'Choose Document(s)'"></span>
+            <input type="file" accept=".pdf,.png,.jpg,.jpeg" multiple class="sr-only" @change="handleFileSelect($event)" :disabled="uploading" />
           </label>
 
           <div x-show="uploading" x-cloak class="mt-4 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-indigo-100">
@@ -475,6 +475,7 @@
         drawerMode: 'invoice',
         dragging: false,
         uploading: false,
+        uploadProgress: 'Auditing...',
         lastError: '',
 
         get approvedCount() { return this.invoices.filter((i) => i.status === 'approved').length; },
@@ -525,37 +526,41 @@
         },
         handleDrop(e) {
           this.dragging = false;
-          const file = e.dataTransfer.files?.[0];
-          if (file) this.uploadFile(file);
+          const files = Array.from(e.dataTransfer.files || []);
+          if (files.length) this.uploadFiles(files);
         },
         handleFileSelect(e) {
-          const file = e.target.files?.[0];
-          if (file) this.uploadFile(file);
+          const files = Array.from(e.target.files || []);
+          if (files.length) this.uploadFiles(files);
           e.target.value = '';
         },
-        async uploadFile(file) {
+        async uploadFiles(files) {
           this.uploading = true;
           this.lastError = '';
-          this.pushLog('info', 'Ingestion Started', `POST /api/v1/extract (${file.name})`);
-          const form = new FormData();
-          form.append('file', file);
-          try {
-            const res = await fetch('/api/v1/extract', { method: 'POST', headers: this.headers(), body: form });
-            const data = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
-            if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.detail || 'Extraction failed'}`);
-            this.latest = data;
-            if (data.status === 'needs_review') {
-              this.pushLog('warn', 'Routed to Exception Queue', data.validation_errors.join(' | '));
-            } else {
-              this.pushLog('info', 'Auto-Approved', `${data.vendor_name} · ${data.invoice_number} (${this.formatMoney(data.total_amount)})`);
+          const total = files.length;
+          for (let idx = 0; idx < total; idx++) {
+            const file = files[idx];
+            this.uploadProgress = total > 1 ? `Auditing ${idx + 1} of ${total}...` : 'Auditing Document...';
+            this.pushLog('info', 'Ingestion Started', `POST /api/v1/extract (${file.name})`);
+            const form = new FormData();
+            form.append('file', file);
+            try {
+              const res = await fetch('/api/v1/extract', { method: 'POST', headers: this.headers(), body: form });
+              const data = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+              if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.detail || 'Extraction failed'}`);
+              this.latest = data;
+              if (data.status === 'needs_review') {
+                this.pushLog('warn', 'Routed to Exception Queue', `${file.name}: ${data.validation_errors.join(' | ')}`);
+              } else {
+                this.pushLog('info', 'Auto-Approved', `${data.vendor_name} · ${data.invoice_number} (${this.formatMoney(data.total_amount)})`);
+              }
+              await this.fetchInvoices();
+            } catch (err) {
+              this.lastError = `${file.name} — ${err.message}`;
+              this.pushLog('error', 'Pipeline Failed', `${file.name}: ${err.message}`);
             }
-            await this.fetchInvoices();
-          } catch (err) {
-            this.lastError = err.message;
-            this.pushLog('error', 'Pipeline Failed', err.message);
-          } finally {
-            this.uploading = false;
           }
+          this.uploading = false;
         },
         async approveInvoice(id) {
           const res = await fetch(`/api/v1/invoices/${id}/approve`, { method: 'PATCH', headers: this.headers() });
