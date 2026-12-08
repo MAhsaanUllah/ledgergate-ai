@@ -16,7 +16,7 @@
 - [x] **US-3.2:** Add "Needs Review" tab with error badges and one-click "Approve" button calling `PATCH /api/v1/invoices/{id}/approve`.
 
 ## Epic 4: Evaluation Harness, Docker & CI
-- [ ] **US-4.1:** Create `evals/generate_data.py` to produce 30 labelled PDFs + ground truth JSONs.
-- [ ] **US-4.2:** Create `evals/run_eval.py` to output Field-Level Precision, Recall, F1, and Latency table.
-- [ ] **US-4.3:** Add `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, and complete `README.md`.
+- [x] **US-4.1:** Create `evals/generate_data.py` to produce 30 labelled PDFs + ground truth JSONs.
+- [x] **US-4.2:** Create `evals/run_eval.py` to output Field-Level Precision, Recall, F1, and Latency table.
+- [x] **US-4.3:** Add `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, and complete `README.md`.
 
