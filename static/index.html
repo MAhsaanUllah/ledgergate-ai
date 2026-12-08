@@ -279,7 +279,18 @@
           <button role="tab" @click="tab = 'needs_review'" :class="tab === 'needs_review' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'" class="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition">Needs Review (<span x-text="reviewCount"></span>)</button>
           <button role="tab" @click="tab = 'approved'" :class="tab === 'approved' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'" class="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition">Approved (<span x-text="approvedCount"></span>)</button>
         </div>
-        <button @click="fetchInvoices()" class="min-h-[36px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Refresh</button>
+        <div class="flex items-center gap-2">
+          <a
+            :href="tab === 'all' ? '/api/v1/invoices/export.csv' : '/api/v1/invoices/export.csv?status=' + tab"
+            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </a>
+          <button @click="fetchInvoices()" class="min-h-[36px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Refresh</button>
+        </div>
       </div>
 
       <div class="overflow-x-auto">

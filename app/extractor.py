@@ -29,16 +29,21 @@ async def extract_invoice_from_markdown(
     markdown: str,
     model_name: str | None = None,
     api_key: str | None = None,
+    feedback: str | None = None,
 ) -> InvoiceExtraction:
     """Extract a validated InvoiceExtraction object from document Markdown."""
     import os
+
+    prompt = f"Extract invoice data from this Markdown:\n\n{markdown}"
+    if feedback:
+        prompt += f"\n\nPrevious extraction failed deterministic math audit:\n{feedback}\nRe-check the Markdown and fix the numbers."
 
     prev = os.environ.get("OPENAI_API_KEY")
     if api_key:
         os.environ["OPENAI_API_KEY"] = api_key
     try:
         agent = build_extractor_agent(model_name=model_name)
-        result = await agent.run(f"Extract invoice data from this Markdown:\n\n{markdown}")
+        result = await agent.run(prompt)
         return result.output
     finally:
         if api_key:

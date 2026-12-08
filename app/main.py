@@ -1,11 +1,13 @@
 """FastAPI entry point, REST endpoints, and static UI mount."""
 
 from contextlib import asynccontextmanager
+import csv
+import io
 from pathlib import Path
 import tempfile
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
@@ -111,6 +113,38 @@ async def extract_invoice(
         tolerance=settings.math_tolerance,
     )
 
+    # Autonomous 1x self-correction retry when deterministic math fails
+    if audit.validation_errors:
+        try:
+            retry_extraction = await extract_invoice_from_markdown(
+                markdown,
+                api_key=x_openai_api_key,
+                feedback="\n".join(audit.validation_errors),
+            )
+            retry_audit = validate_invoice(
+                retry_extraction,
+                confidence_threshold=settings.confidence_threshold,
+                tolerance=settings.math_tolerance,
+            )
+            if len(retry_audit.validation_errors) < len(audit.validation_errors):
+                extraction, audit = retry_extraction, retry_audit
+        except Exception:
+            pass
+
+    # Deterministic duplicate invoice detection
+    existing = db.scalars(
+        select(InvoiceModel).where(
+            InvoiceModel.vendor_name == extraction.vendor_name,
+            InvoiceModel.invoice_number == extraction.invoice_number,
+        )
+    ).first()
+    if existing is not None:
+        audit.validation_errors.append(
+            f"Duplicate invoice detected: {extraction.vendor_name} / {extraction.invoice_number} "
+            f"(matches record #{existing.id})."
+        )
+        audit.status = "needs_review"
+
     record = InvoiceModel(
         filename=filename,
         vendor_name=extraction.vendor_name,
@@ -144,6 +178,37 @@ def list_invoices(
     if status_filter is not None:
         stmt = stmt.where(InvoiceModel.status == status_filter)
     return list(db.scalars(stmt).all())
+
+
+@app.get(
+    "/api/v1/invoices/export.csv",
+    dependencies=[Depends(verify_api_key)],
+)
+def export_invoices_csv(
+    status_filter: InvoiceStatus | None = Query(default=None, alias="status"),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """Export invoices as CSV for Excel / Google Sheets / ERP import."""
+    stmt = select(InvoiceModel).order_by(desc(InvoiceModel.created_at), desc(InvoiceModel.id))
+    if status_filter is not None:
+        stmt = stmt.where(InvoiceModel.status == status_filter)
+    rows = db.scalars(stmt).all()
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["id", "filename", "vendor_name", "invoice_number", "invoice_date", "subtotal", "tax", "total_amount", "confidence_score", "status"]
+    )
+    for r in rows:
+        writer.writerow(
+            [r.id, r.filename, r.vendor_name, r.invoice_number, r.invoice_date, r.subtotal, r.tax, r.total_amount, r.confidence_score, r.status]
+        )
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=invoices_export.csv"},
+    )
 
 
 @app.patch(

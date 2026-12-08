@@ -106,3 +106,34 @@ def test_extract_rejects_unsupported_extension(db) -> None:
     with pytest.raises(HTTPException) as exc:
         _run(extract_invoice(file=_upload("notes.txt", b"hello"), db=db))
     assert exc.value.status_code == 400
+
+
+def test_self_correction_retry_recovers_bad_math(db, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
+    calls = {"n": 0}
+
+    async def fake_extract(_: str, feedback: str | None = None, **__) -> InvoiceExtraction:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return _sample(total_amount=Decimal("999.00"))
+        assert feedback is not None
+        return _sample(total_amount=Decimal("110.00"))
+
+    monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)
+    rec = _run(extract_invoice(file=_upload("retry.pdf"), db=db))
+    assert calls["n"] == 2
+    assert rec.status == "approved"
+
+
+def test_duplicate_invoice_flagged_needs_review(db, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
+
+    async def fake_extract(_: str, **__) -> InvoiceExtraction:
+        return _sample()
+
+    monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)
+    first = _run(extract_invoice(file=_upload("inv1.pdf"), db=db))
+    second = _run(extract_invoice(file=_upload("inv1_dup.pdf"), db=db))
+    assert first.status == "approved"
+    assert second.status == "needs_review"
+    assert any("Duplicate invoice" in e for e in second.validation_errors)
