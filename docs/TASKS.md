@@ -12,8 +12,8 @@
   - *AC:* `POST /api/v1/extract` processes a real PDF end-to-end and persists to DB.
 
 ## Epic 3: Frontend Dashboard (Tailwind + Alpine.js)
-- [ ] **US-3.1:** Build `static/index.html` with drag-and-drop PDF upload, live extraction result card, and KPI counters.
-- [ ] **US-3.2:** Add "Needs Review" tab with error badges and one-click "Approve" button calling `PATCH /api/v1/invoices/{id}/approve`.
+- [x] **US-3.1:** Build `static/index.html` with drag-and-drop PDF upload, live extraction result card, and KPI counters.
+- [x] **US-3.2:** Add "Needs Review" tab with error badges and one-click "Approve" button calling `PATCH /api/v1/invoices/{id}/approve`.
 
 ## Epic 4: Evaluation Harness, Docker & CI
 - [ ] **US-4.1:** Create `evals/generate_data.py` to produce 30 labelled PDFs + ground truth JSONs.
