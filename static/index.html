@@ -208,7 +208,35 @@
     </div>
   </div>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+
+    <!-- Centered MCP Ecosystem Dock -->
+    <section aria-label="MCP & Automation Integrations" class="flex justify-center">
+      <div class="inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-white px-5 py-3 shadow-xs ring-1 ring-slate-200/80">
+        <span class="mr-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">MCP Hub</span>
+        <template x-for="c in mcpClients" :key="c.id">
+          <button
+            @click="toggleConnector(c)"
+            :title="c.name + (c.connected ? ' — Connected (click to toggle)' : ' — Disconnected (click to connect)')"
+            :class="c.connected
+              ? 'ring-2 ring-emerald-400/80 shadow-[0_0_12px_rgba(16,185,129,0.35)] bg-emerald-50/40'
+              : 'ring-2 ring-rose-400/70 shadow-[0_0_10px_rgba(244,63,94,0.22)] bg-rose-50/30 opacity-85 hover:opacity-100'"
+            class="group relative flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 transition-all duration-200 hover:-translate-y-0.5"
+          >
+            <span class="relative flex h-6 w-6 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70" x-html="c.svg"></span>
+            <span class="hidden sm:inline" x-text="c.name"></span>
+            <span
+              :class="c.connected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"
+              class="h-2 w-2 rounded-full"
+            ></span>
+          </button>
+        </template>
+        <button
+          @click="settingsTab = 'mcp'; showSettings = true"
+          class="ml-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-slate-800"
+        >Config</button>
+      </div>
+    </section>
 
     <!-- Failure Alert Banner (when extraction fails) -->
     <div
@@ -578,6 +606,44 @@
         uploadProgress: 'Auditing...',
         backendOnline: false,
         lastError: '',
+        mcpClients: [
+          {
+            id: 'claude',
+            name: 'Claude',
+            connected: true,
+            svg: '<svg class="h-4 w-4 text-[#D97757]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>',
+          },
+          {
+            id: 'cursor',
+            name: 'Cursor',
+            connected: true,
+            svg: '<svg class="h-4 w-4 text-slate-900" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l16 7-7 2.5L10.5 20 4 3z"/></svg>',
+          },
+          {
+            id: 'n8n',
+            name: 'n8n',
+            connected: false,
+            svg: '<svg class="h-4 w-4 text-[#EA4B71]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 12h4l3-4M12.5 12l3 4"/></svg>',
+          },
+          {
+            id: 'gmail',
+            name: 'Gmail',
+            connected: false,
+            svg: '<svg class="h-4 w-4 text-[#EA4335]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+          },
+          {
+            id: 'sheets',
+            name: 'Sheets',
+            connected: false,
+            svg: '<svg class="h-4 w-4 text-[#0F9D58]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>',
+          },
+          {
+            id: 'slack',
+            name: 'Slack',
+            connected: false,
+            svg: '<svg class="h-4 w-4 text-[#4A154B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
+          },
+        ],
 
         get approvedCount() { return this.invoices.filter((i) => i.status === 'approved').length; },
         get reviewCount() { return this.invoices.filter((i) => i.status === 'needs_review').length; },
@@ -601,6 +667,14 @@
           await navigator.clipboard.writeText(this.mcpConfigJson);
           this.mcpCopied = true;
           setTimeout(() => { this.mcpCopied = false; }, 1800);
+        },
+        toggleConnector(c) {
+          c.connected = !c.connected;
+          this.pushLog(
+            c.connected ? 'info' : 'warn',
+            `MCP ${c.name} ${c.connected ? 'Connected' : 'Disconnected'}`,
+            c.connected ? `${c.name} linked to LedgerGate MCP server` : `${c.name} connector paused`
+          );
         },
         pushLog(level, title, detail) {
           this.logs.unshift({
