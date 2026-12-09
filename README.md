@@ -1,4 +1,13 @@
-# doc-extract-pipeline
+---
+title: LedgerGate
+emoji: 🛡️
+colorFrom: gray
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
+
+# doc-extract-pipeline (LedgerGate)
 
 Invoice extraction & deterministic audit pipeline built with **FastAPI**, **Docling**, **Pydantic AI**, **SQLAlchemy 2.x**, and a single-file **Tailwind + Alpine.js** review dashboard.
 
