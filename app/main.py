@@ -79,6 +79,8 @@ def health_check() -> dict[str, str]:
 )
 async def extract_invoice(
     file: UploadFile = File(...),
+    x_llm_api_key: str | None = Header(default=None),
+    x_llm_model: str | None = Header(default=None),
     x_openai_api_key: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> InvoiceModel:
@@ -119,9 +121,10 @@ async def extract_invoice(
     finally:
         tmp_path.unlink(missing_ok=True)
 
+    effective_key = x_llm_api_key or x_openai_api_key
     try:
         extraction = await extract_invoice_from_markdown(
-            markdown, api_key=x_openai_api_key
+            markdown, model_name=x_llm_model, api_key=effective_key
         )
     except Exception as exc:
         raise HTTPException(
@@ -141,7 +144,8 @@ async def extract_invoice(
         try:
             retry_extraction = await extract_invoice_from_markdown(
                 markdown,
-                api_key=x_openai_api_key,
+                model_name=x_llm_model,
+                api_key=effective_key,
                 feedback="\n".join(audit.validation_errors),
             )
             retry_audit = validate_invoice(

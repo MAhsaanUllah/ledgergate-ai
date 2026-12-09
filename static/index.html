@@ -373,10 +373,18 @@
         <button @click="showSettings = false" class="text-zinc-400 hover:text-zinc-900">&times;</button>
       </div>
       <div x-show="settingsTab === 'keys'" class="space-y-4 px-5 py-4">
-        <p class="text-xs text-zinc-500">Session-only browser memory. Production uses <code class="font-mono text-zinc-800">.env</code>.</p>
+        <p class="text-xs text-zinc-500">BYOK (Bring Your Own Key) — stays in browser memory only. Never stored on server.</p>
         <div>
-          <label class="block text-xs font-medium text-zinc-700">OpenAI API Key</label>
-          <input type="password" x-model="openaiKey" placeholder="sk-... (optional)" class="mt-1 w-full rounded-md border border-zinc-200 px-3 py-1.5 font-mono text-xs focus:border-zinc-950 focus:outline-none" />
+          <label class="block text-xs font-medium text-zinc-700">LLM Model</label>
+          <select x-model="llmModel" class="mt-1 w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs focus:border-zinc-950 focus:outline-none">
+            <option value="google-gla:gemini-2.5-flash">google-gla:gemini-2.5-flash (Gemini)</option>
+            <option value="openai:gpt-4o-mini">openai:gpt-4o-mini (OpenAI)</option>
+            <option value="deepseek:deepseek-chat">deepseek:deepseek-chat (DeepSeek)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700">Provider API Key</label>
+          <input type="password" x-model="openaiKey" placeholder="Paste Gemini / OpenAI / DeepSeek key" class="mt-1 w-full rounded-md border border-zinc-200 px-3 py-1.5 font-mono text-xs focus:border-zinc-950 focus:outline-none" />
         </div>
         <div>
           <label class="block text-xs font-medium text-zinc-700">Gateway <code class="font-mono">X-API-Key</code></label>
@@ -509,6 +517,7 @@
         activeConnector: '',
         apiKey: '',
         openaiKey: '',
+        llmModel: 'google-gla:gemini-2.5-flash',
         showSettings: false,
         settingsTab: 'keys',
         mcpCopied: false,
@@ -547,7 +556,10 @@
         headers() {
           const h = {};
           if (this.apiKey) h['X-API-Key'] = this.apiKey;
-          if (this.openaiKey) h['X-OpenAI-API-Key'] = this.openaiKey;
+          if (this.openaiKey) {
+            h['X-LLM-API-Key'] = this.openaiKey;
+            h['X-LLM-Model'] = this.llmModel;
+          }
           return h;
         },
         formatMoney(v) { return `$${Number(v).toFixed(2)}`; },
