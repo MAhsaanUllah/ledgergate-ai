@@ -1,16 +1,23 @@
 """Evaluate extraction accuracy (Field-Level Precision, Recall, F1) and Latency."""
 
 import asyncio
-from decimal import Decimal
 import json
-from pathlib import Path
 import time
+from decimal import Decimal
+from pathlib import Path
 
 from app.extractor import extract_invoice_from_markdown
 from app.parser import parse_document_to_markdown
 
 DATASET_DIR = Path(__file__).resolve().parent / "dataset"
-FIELDS = ("vendor_name", "invoice_number", "invoice_date", "subtotal", "tax", "total_amount")
+FIELDS = (
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "subtotal",
+    "tax",
+    "total_amount",
+)
 
 
 def _norm(field: str, val: object) -> str:
@@ -22,7 +29,9 @@ def _norm(field: str, val: object) -> str:
 async def run_eval() -> None:
     pdfs = sorted(DATASET_DIR.glob("*.pdf"))
     if not pdfs:
-        raise SystemExit("No PDFs found in evals/dataset/. Run `python evals/generate_data.py` first.")
+        raise SystemExit(
+            "No PDFs found in evals/dataset/. Run `python evals/generate_data.py` first."
+        )
 
     counts = {f: {"tp": 0, "fp": 0, "fn": 0} for f in FIELDS}
     latencies: list[float] = []

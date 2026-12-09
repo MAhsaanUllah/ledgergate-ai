@@ -1,12 +1,11 @@
 """Integration tests for FastAPI endpoints against an isolated SQLite DB."""
 
-import asyncio
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from fastapi import HTTPException
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -108,11 +107,15 @@ def test_extract_rejects_unsupported_extension(db) -> None:
     assert exc.value.status_code == 400
 
 
-def test_self_correction_retry_recovers_bad_math(db, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_self_correction_retry_recovers_bad_math(
+    db, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
     calls = {"n": 0}
 
-    async def fake_extract(_: str, feedback: str | None = None, **__) -> InvoiceExtraction:
+    async def fake_extract(
+        _: str, feedback: str | None = None, **__
+    ) -> InvoiceExtraction:
         calls["n"] += 1
         if calls["n"] == 1:
             return _sample(total_amount=Decimal("999.00"))
@@ -125,7 +128,9 @@ def test_self_correction_retry_recovers_bad_math(db, monkeypatch: pytest.MonkeyP
     assert rec.status == "approved"
 
 
-def test_duplicate_invoice_flagged_needs_review(db, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_duplicate_invoice_flagged_needs_review(
+    db, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
 
     async def fake_extract(_: str, **__) -> InvoiceExtraction:

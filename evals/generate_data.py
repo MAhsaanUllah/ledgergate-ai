@@ -1,10 +1,10 @@
 """Generate 30 synthetic labelled invoice PDFs + ground truth JSONs in evals/dataset/."""
 
+import json
+import random
 from datetime import date, timedelta
 from decimal import Decimal
-import json
 from pathlib import Path
-import random
 
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
@@ -94,7 +94,9 @@ def generate(count: int = 30, seed: int = 42) -> None:
         }
         stem = f"invoice_{i:02d}"
         _render_pdf(DATASET_DIR / f"{stem}.pdf", payload)
-        (DATASET_DIR / f"{stem}.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        (DATASET_DIR / f"{stem}.json").write_text(
+            json.dumps(payload, indent=2), encoding="utf-8"
+        )
 
     print(f"Generated {count} synthetic invoices in {DATASET_DIR}")
 

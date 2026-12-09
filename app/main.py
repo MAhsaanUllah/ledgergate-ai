@@ -1,12 +1,21 @@
 """FastAPI entry point, REST endpoints, and static UI mount."""
 
-from contextlib import asynccontextmanager
 import csv
 import io
-from pathlib import Path
 import tempfile
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile, status
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    Header,
+    HTTPException,
+    Query,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import desc, select
@@ -82,7 +91,9 @@ async def extract_invoice(
 
     contents = await file.read()
     if not contents:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded file is empty.")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded file is empty."
+        )
 
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(contents)
@@ -99,7 +110,9 @@ async def extract_invoice(
         tmp_path.unlink(missing_ok=True)
 
     try:
-        extraction = await extract_invoice_from_markdown(markdown, api_key=x_openai_api_key)
+        extraction = await extract_invoice_from_markdown(
+            markdown, api_key=x_openai_api_key
+        )
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
@@ -174,7 +187,9 @@ def list_invoices(
     db: Session = Depends(get_db),
 ) -> list[InvoiceModel]:
     """List persisted invoices, optionally filtered by status."""
-    stmt = select(InvoiceModel).order_by(desc(InvoiceModel.created_at), desc(InvoiceModel.id))
+    stmt = select(InvoiceModel).order_by(
+        desc(InvoiceModel.created_at), desc(InvoiceModel.id)
+    )
     if status_filter is not None:
         stmt = stmt.where(InvoiceModel.status == status_filter)
     return list(db.scalars(stmt).all())
@@ -189,7 +204,9 @@ def export_invoices_csv(
     db: Session = Depends(get_db),
 ) -> StreamingResponse:
     """Export invoices as CSV for Excel / Google Sheets / ERP import."""
-    stmt = select(InvoiceModel).order_by(desc(InvoiceModel.created_at), desc(InvoiceModel.id))
+    stmt = select(InvoiceModel).order_by(
+        desc(InvoiceModel.created_at), desc(InvoiceModel.id)
+    )
     if status_filter is not None:
         stmt = stmt.where(InvoiceModel.status == status_filter)
     rows = db.scalars(stmt).all()
@@ -197,11 +214,33 @@ def export_invoices_csv(
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
-        ["id", "filename", "vendor_name", "invoice_number", "invoice_date", "subtotal", "tax", "total_amount", "confidence_score", "status"]
+        [
+            "id",
+            "filename",
+            "vendor_name",
+            "invoice_number",
+            "invoice_date",
+            "subtotal",
+            "tax",
+            "total_amount",
+            "confidence_score",
+            "status",
+        ]
     )
     for r in rows:
         writer.writerow(
-            [r.id, r.filename, r.vendor_name, r.invoice_number, r.invoice_date, r.subtotal, r.tax, r.total_amount, r.confidence_score, r.status]
+            [
+                r.id,
+                r.filename,
+                r.vendor_name,
+                r.invoice_number,
+                r.invoice_date,
+                r.subtotal,
+                r.tax,
+                r.total_amount,
+                r.confidence_score,
+                r.status,
+            ]
         )
     buf.seek(0)
     return StreamingResponse(
@@ -223,7 +262,9 @@ def approve_invoice(
     """Approve an invoice in the review queue after human verification."""
     record = db.get(InvoiceModel, invoice_id)
     if record is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invoice not found.")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Invoice not found."
+        )
 
     record.status = "approved"
     db.commit()
