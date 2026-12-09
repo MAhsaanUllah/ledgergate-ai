@@ -38,12 +38,19 @@ class ValidationResult(BaseModel):
     validation_errors: list[str] = Field(default_factory=list)
 
 
+class ApproveRequest(BaseModel):
+    """Optional human reviewer audit note on approval."""
+
+    reviewer_note: str | None = Field(default=None, max_length=500)
+
+
 class DbInvoiceRecord(BaseModel):
     """API response schema for a persisted invoice record."""
 
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    file_hash: str | None = None
     filename: str
     vendor_name: str
     invoice_number: str
@@ -55,4 +62,6 @@ class DbInvoiceRecord(BaseModel):
     status: InvoiceStatus
     validation_errors: list[str] = Field(default_factory=list)
     raw_extraction: dict
+    approved_at: datetime | None = None
+    reviewer_note: str | None = None
     created_at: datetime

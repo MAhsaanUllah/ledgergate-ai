@@ -1,9 +1,11 @@
 """FastAPI entry point, REST endpoints, and static UI mount."""
 
 import csv
+import hashlib
 import io
 import tempfile
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import (
@@ -25,7 +27,7 @@ from app.config import get_settings
 from app.db import InvoiceModel, get_db, init_db
 from app.extractor import extract_invoice_from_markdown
 from app.parser import SUPPORTED_EXTENSIONS, parse_document_to_markdown
-from app.schemas import DbInvoiceRecord, InvoiceStatus
+from app.schemas import ApproveRequest, DbInvoiceRecord, InvoiceStatus
 from app.validator import validate_invoice
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -95,6 +97,14 @@ async def extract_invoice(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded file is empty."
         )
 
+    # SHA-256 file idempotency: return existing record without re-running Docling/LLM
+    file_hash = hashlib.sha256(contents).hexdigest()
+    cached = db.scalars(
+        select(InvoiceModel).where(InvoiceModel.file_hash == file_hash)
+    ).first()
+    if cached is not None:
+        return cached
+
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(contents)
         tmp_path = Path(tmp.name)
@@ -159,6 +169,7 @@ async def extract_invoice(
         audit.status = "needs_review"
 
     record = InvoiceModel(
+        file_hash=file_hash,
         filename=filename,
         vendor_name=extraction.vendor_name,
         invoice_number=extraction.invoice_number,
@@ -257,9 +268,10 @@ def export_invoices_csv(
 )
 def approve_invoice(
     invoice_id: int,
+    payload: ApproveRequest | None = None,
     db: Session = Depends(get_db),
 ) -> InvoiceModel:
-    """Approve an invoice in the review queue after human verification."""
+    """Approve an invoice in the review queue with reviewer timestamp and optional note."""
     record = db.get(InvoiceModel, invoice_id)
     if record is None:
         raise HTTPException(
@@ -267,6 +279,9 @@ def approve_invoice(
         )
 
     record.status = "approved"
+    record.approved_at = datetime.now(timezone.utc)
+    if payload and payload.reviewer_note:
+        record.reviewer_note = payload.reviewer_note.strip()
     db.commit()
     db.refresh(record)
     return record

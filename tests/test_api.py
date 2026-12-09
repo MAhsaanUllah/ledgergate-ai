@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.db import Base
 from app.main import approve_invoice, extract_invoice, health_check, list_invoices
-from app.schemas import InvoiceExtraction, LineItem
+from app.schemas import ApproveRequest, InvoiceExtraction, LineItem
 
 
 def _run(coro):
@@ -137,8 +137,47 @@ def test_duplicate_invoice_flagged_needs_review(
         return _sample()
 
     monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)
-    first = _run(extract_invoice(file=_upload("inv1.pdf"), db=db))
-    second = _run(extract_invoice(file=_upload("inv1_dup.pdf"), db=db))
+    first = _run(extract_invoice(file=_upload("inv1.pdf", b"%PDF-1.4 v1"), db=db))
+    second = _run(extract_invoice(file=_upload("inv1_dup.pdf", b"%PDF-1.4 v2"), db=db))
     assert first.status == "approved"
     assert second.status == "needs_review"
     assert any("Duplicate invoice" in e for e in second.validation_errors)
+
+
+def test_sha256_idempotency_returns_cached_without_reextract(
+    db, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = {"parse": 0}
+
+    def fake_parse(_):
+        calls["parse"] += 1
+        return "# Invoice"
+
+    async def fake_extract(_: str, **__) -> InvoiceExtraction:
+        return _sample()
+
+    monkeypatch.setattr("app.main.parse_document_to_markdown", fake_parse)
+    monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)
+
+    first = _run(extract_invoice(file=_upload("same.pdf", b"%PDF-1.4 exact"), db=db))
+    second = _run(extract_invoice(file=_upload("same_copy.pdf", b"%PDF-1.4 exact"), db=db))
+    assert first.id == second.id
+    assert calls["parse"] == 1
+
+
+def test_approve_records_audit_trail(db, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.main.parse_document_to_markdown", lambda _: "# Invoice")
+
+    async def fake_extract(_: str, **__) -> InvoiceExtraction:
+        return _sample(total_amount=Decimal("999.00"))
+
+    monkeypatch.setattr("app.main.extract_invoice_from_markdown", fake_extract)
+    rec = _run(extract_invoice(file=_upload("audit.pdf", b"%PDF-1.4 audit"), db=db))
+    approved = approve_invoice(
+        invoice_id=rec.id,
+        payload=ApproveRequest(reviewer_note="Verified against PO #402"),
+        db=db,
+    )
+    assert approved.status == "approved"
+    assert approved.approved_at is not None
+    assert approved.reviewer_note == "Verified against PO #402"

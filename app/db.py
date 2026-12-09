@@ -29,6 +29,7 @@ class InvoiceModel(Base):
     __tablename__ = "invoices"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    file_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
     vendor_name: Mapped[str] = mapped_column(String(255), nullable=False)
     invoice_number: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
@@ -40,6 +41,8 @@ class InvoiceModel(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     validation_errors: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     raw_extraction: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reviewer_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

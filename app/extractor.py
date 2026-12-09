@@ -19,7 +19,7 @@ def build_extractor_agent(model_name: str | None = None) -> Any:
 
     settings = get_settings()
     return Agent(
-        model=model_name or settings.llm_model,
+        model=model_name or settings.model_name,
         output_type=InvoiceExtraction,
         system_prompt=SYSTEM_PROMPT,
     )

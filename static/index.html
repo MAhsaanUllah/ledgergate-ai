@@ -478,7 +478,13 @@
             </div>
           </template>
         </div>
-        <div x-show="drawerMode === 'invoice' && selectedInvoice && selectedInvoice.status === 'needs_review'" class="border-t border-zinc-200 bg-[#fafafa] p-4">
+        <div x-show="drawerMode === 'invoice' && selectedInvoice && selectedInvoice.status === 'needs_review'" class="space-y-2 border-t border-zinc-200 bg-[#fafafa] p-4">
+          <input
+            type="text"
+            x-model="reviewerNote"
+            placeholder="Optional reviewer note (e.g. Verified against PO #402)"
+            class="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none"
+          />
           <button @click="approveInvoice(selectedInvoice.id)" class="w-full rounded-md bg-zinc-950 py-2 text-xs font-medium text-white hover:bg-zinc-800">Approve & Post to Ledger</button>
         </div>
       </div>
@@ -509,6 +515,7 @@
         mcpConfigJson: JSON.stringify({ mcpServers: { ledgergate: { command: 'python', args: ['-m', 'app.mcp_server'] } } }, null, 2),
         drawerOpen: false,
         drawerMode: 'invoice',
+        reviewerNote: '',
         dragging: false,
         uploading: false,
         uploadProgress: 'Auditing...',
@@ -642,12 +649,17 @@
           this.uploading = false;
         },
         async approveInvoice(id) {
-          const res = await fetch(`/api/v1/invoices/${id}/approve`, { method: 'PATCH', headers: this.headers() });
+          const res = await fetch(`/api/v1/invoices/${id}/approve`, {
+            method: 'PATCH',
+            headers: { ...this.headers(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reviewer_note: this.reviewerNote || null }),
+          });
           if (res.ok) {
             const updated = await res.json();
+            this.reviewerNote = '';
             if (this.latest?.id === id) this.latest = updated;
             if (this.selectedInvoice?.id === id) this.selectedInvoice = updated;
-            this.pushLog('info', 'Approved', `Invoice #${id} posted`);
+            this.pushLog('info', 'Approved', `Invoice #${id} posted${updated.reviewer_note ? ' — ' + updated.reviewer_note : ''}`);
             this.showToast(`Invoice #${id} approved`);
             await this.fetchInvoices();
           }

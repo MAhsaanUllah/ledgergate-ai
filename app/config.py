@@ -3,6 +3,7 @@
 from decimal import Decimal
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +19,10 @@ class Settings(BaseSettings):
     app_name: str = "doc-extract-pipeline"
     environment: str = "development"
     database_url: str = "sqlite:///./local.db"
-    llm_model: str = "openai:gpt-4o-mini"
+    model_name: str = Field(
+        default="openai:gpt-4o-mini",
+        validation_alias=AliasChoices("MODEL_NAME", "LLM_MODEL"),
+    )
     confidence_threshold: float = 0.85
     math_tolerance: Decimal = Decimal("0.01")
     api_key: str = ""
