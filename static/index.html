@@ -419,6 +419,23 @@
           <button @click="drawerOpen = false" class="text-zinc-400 hover:text-zinc-900">&times;</button>
         </div>
         <div class="flex-1 overflow-y-auto p-5">
+          <template x-if="drawerMode === 'invoice' && !selectedInvoice">
+            <div class="space-y-4">
+              <div class="rounded-lg border border-dashed border-zinc-200 bg-[#fafafa] p-6 text-center">
+                <p class="text-xs font-medium text-zinc-900">No Invoice Selected</p>
+                <p class="mt-1 text-[11px] text-zinc-500">Click any row in the Ledger table to inspect its extracted JSON, line items, and math audit.</p>
+              </div>
+              <div class="rounded-lg border border-zinc-200 p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Deterministic Audit Rules</p>
+                <ul class="mt-2.5 space-y-2 text-xs text-zinc-600">
+                  <li class="flex items-center justify-between"><span>Line Item Math</span><span class="font-mono text-[11px] text-zinc-900">qty × price == total</span></li>
+                  <li class="flex items-center justify-between"><span>Subtotal Check</span><span class="font-mono text-[11px] text-zinc-900">sum(items) == subtotal</span></li>
+                  <li class="flex items-center justify-between"><span>Grand Total Gate</span><span class="font-mono text-[11px] text-zinc-900">subtotal + tax == total</span></li>
+                  <li class="flex items-center justify-between"><span>Confidence Floor</span><span class="font-mono text-[11px] text-emerald-700">&ge; 85% auto-approve</span></li>
+                </ul>
+              </div>
+            </div>
+          </template>
           <template x-if="drawerMode === 'invoice' && selectedInvoice">
             <div class="space-y-4">
               <div class="flex items-start justify-between">
@@ -432,8 +449,26 @@
             </div>
           </template>
           <template x-if="drawerMode === 'logs'">
-            <div class="space-y-2">
-              <template x-if="logs.length === 0"><p class="py-10 text-center text-xs text-zinc-400">No events yet.</p></template>
+            <div class="space-y-4">
+              <!-- Live Telemetry Mini-Strip -->
+              <div class="grid grid-cols-3 divide-x divide-zinc-200 rounded-lg border border-zinc-200 bg-[#fafafa] text-center text-[11px]">
+                <div class="py-2"><p class="text-zinc-400">Engine</p><p class="mt-0.5 font-mono font-medium" :class="backendOnline ? 'text-emerald-700' : 'text-rose-600'" x-text="backendOnline ? '200 OK' : 'OFFLINE'"></p></div>
+                <div class="py-2"><p class="text-zinc-400">MCP Active</p><p class="mt-0.5 font-mono font-medium text-zinc-900" x-text="connectedCount + '/' + mcpClients.length"></p></div>
+                <div class="py-2"><p class="text-zinc-400">Events</p><p class="mt-0.5 font-mono font-medium text-zinc-900" x-text="logs.length"></p></div>
+              </div>
+
+              <!-- Log Actions -->
+              <div class="flex items-center justify-between">
+                <button @click="pingHealthLog()" class="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50">Ping /health</button>
+                <button x-show="logs.length" @click="logs = []" class="text-[11px] text-zinc-500 hover:text-zinc-900">Clear logs</button>
+              </div>
+
+              <template x-if="logs.length === 0">
+                <div class="rounded-lg border border-dashed border-zinc-200 bg-[#fafafa] p-6 text-center">
+                  <p class="text-xs font-medium text-zinc-800">Waiting for Pipeline Events</p>
+                  <p class="mt-1 text-[11px] text-zinc-500">Upload an invoice, click Ping /health, or connect an MCP client to inspect live traces.</p>
+                </div>
+              </template>
               <template x-for="log in logs" :key="log.id">
                 <div class="rounded-md border border-zinc-200 bg-[#fafafa] p-3 text-xs">
                   <div class="flex justify-between font-medium"><span :class="log.level === 'error' ? 'text-rose-700' : (log.level === 'warn' ? 'text-amber-700' : 'text-zinc-900')" x-text="log.title"></span><span class="font-mono text-[10px] text-zinc-400" x-text="log.time"></span></div>
@@ -561,6 +596,12 @@
         },
         async checkHealth() {
           try { this.backendOnline = (await fetch('/health')).ok; } catch (_) { this.backendOnline = false; }
+        },
+        async pingHealthLog() {
+          const t0 = performance.now();
+          await this.checkHealth();
+          const ms = Math.round(performance.now() - t0);
+          this.pushLog(this.backendOnline ? 'info' : 'error', 'GET /health', this.backendOnline ? `200 OK (${ms}ms)` : 'Backend unreachable');
         },
         async fetchInvoices() {
           try {
