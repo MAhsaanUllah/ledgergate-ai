@@ -31,537 +31,413 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f8fafc] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900" x-data="erpApp()" x-init="init()">
+<body class="min-h-screen bg-[#f4f5f7] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900" x-data="erpApp()" x-init="init()">
 
-  <!-- Top ERP Bar -->
-  <header class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-      <div class="flex items-center gap-3">
-        <div class="relative flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white shadow-sm">
-          <span class="absolute -inset-0.5 rounded-lg bg-indigo-500/20 blur-[2px] animate-pulse" aria-hidden="true"></span>
-          <svg class="relative h-5 w-5 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">LedgerGate</h1>
-            <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">AP Automation</span>
+  <div class="flex min-h-screen">
+
+    <!-- Left ERP Sidebar -->
+    <aside class="hidden w-60 shrink-0 flex-col justify-between border-r border-slate-200/90 bg-[#0f172a] text-slate-300 lg:flex">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
+          <div class="relative flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 ring-1 ring-indigo-400/40">
+            <span class="absolute -inset-0.5 rounded-lg bg-indigo-500/20 blur-[3px] animate-pulse" aria-hidden="true"></span>
+            <svg class="relative h-4 w-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
           </div>
-          <p class="text-xs text-slate-500">Zero-blind-trust invoice ingestion & financial audit</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button
-          @click="openLogsDrawer()"
-          class="relative inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
-          </svg>
-          <span>Audit Logs</span>
-          <span x-show="logs.some(l => l.level === 'error')" x-cloak class="h-2 w-2 rounded-full bg-rose-500"></span>
-        </button>
-
-        <button
-          @click="showSettings = !showSettings"
-          :class="openaiKey ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
-          class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition"
-          aria-label="Toggle workspace settings"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span x-text="openaiKey ? 'Session Key Active' : 'Settings'"></span>
-        </button>
-
-        <span
-          :class="backendOnline ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-rose-50 text-rose-700 ring-rose-600/20'"
-          class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 transition"
-        >
-          <span :class="backendOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'" class="h-1.5 w-1.5 rounded-full"></span>
-          <span x-text="backendOnline ? 'Backend Connected' : 'Backend Offline'"></span>
-        </span>
-      </div>
-    </div>
-
-  </header>
-
-  <!-- Settings Modal Popup -->
-  <div
-    x-show="showSettings"
-    x-cloak
-    @keydown.escape.window="showSettings = false"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="settingsModalTitle"
-  >
-    <div
-      x-show="showSettings"
-      x-transition:enter="transition ease-out duration-200"
-      x-transition:enter-start="opacity-0"
-      x-transition:enter-end="opacity-100"
-      x-transition:leave="transition ease-in duration-150"
-      x-transition:leave-start="opacity-100"
-      x-transition:leave-end="opacity-0"
-      @click="showSettings = false"
-      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
-    ></div>
-
-    <div
-      x-show="showSettings"
-      x-transition:enter="transition ease-out duration-200"
-      x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-      x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-      x-transition:leave="transition ease-in duration-150"
-      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-      x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-      class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
-    >
-      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-        <div class="flex items-center gap-1.5">
-          <button
-            @click="settingsTab = 'keys'"
-            :class="settingsTab === 'keys' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition"
-          >Credentials</button>
-          <button
-            @click="settingsTab = 'mcp'"
-            :class="settingsTab === 'mcp' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
-            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
-            MCP Connect
-          </button>
-        </div>
-        <button @click="showSettings = false" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close settings">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
-      <!-- Credentials Tab -->
-      <div x-show="settingsTab === 'keys'" class="space-y-4 px-6 py-5">
-        <p class="text-xs text-slate-500">Session-only overrides. Production deployments read from <code class="font-mono text-slate-700">.env</code>.</p>
-        <div>
-          <label for="openaiKeyInput" class="block text-xs font-medium text-slate-700">OpenAI API Key</label>
-          <input
-            id="openaiKeyInput"
-            type="password"
-            x-model="openaiKey"
-            placeholder="sk-... (optional — falls back to .env)"
-            class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-        </div>
-        <div>
-          <label for="apiKeyInput" class="block text-xs font-medium text-slate-700">Gateway Webhook Key (<code class="font-mono">X-API-Key</code>)</label>
-          <input
-            id="apiKeyInput"
-            type="password"
-            x-model="apiKey"
-            placeholder="Optional — only if API_KEY is set on server"
-            class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-        </div>
-      </div>
-
-      <!-- MCP Connect Tab -->
-      <div x-show="settingsTab === 'mcp'" class="space-y-4 px-6 py-5">
-        <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 ring-1 ring-slate-200/80">
           <div>
-            <p class="text-xs font-semibold text-slate-900">LedgerGate MCP Server</p>
-            <p class="font-mono text-[11px] text-slate-500">python -m app.mcp_server</p>
+            <p class="text-sm font-semibold tracking-tight text-white">LedgerGate</p>
+            <p class="text-[11px] text-slate-400">AP Audit Workspace</p>
           </div>
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-600/20">
-            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
-            Ready
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-1 px-3 py-4 text-xs font-medium">
+          <button
+            @click="page = 'dashboard'; tab = 'all'"
+            :class="page === 'dashboard' && tab !== 'needs_review' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+            class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 transition"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" /></svg>
+              Overview
+            </span>
+            <span class="font-mono text-[11px] text-slate-400" x-text="invoices.length"></span>
+          </button>
+
+          <button
+            @click="page = 'dashboard'; tab = 'needs_review'"
+            :class="page === 'dashboard' && tab === 'needs_review' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+            class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 transition"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.1 12.27A2 2 0 004.92 19h14.16a2 2 0 001.73-2.87l-7.1-12.27a2 2 0 00-3.42 0z" /></svg>
+              Exception Queue
+            </span>
+            <span
+              :class="reviewCount > 0 ? 'bg-amber-500/20 text-amber-300' : 'text-slate-500'"
+              class="rounded-full px-2 py-0.5 font-mono text-[11px]"
+              x-text="reviewCount"
+            ></span>
+          </button>
+
+          <button
+            @click="page = 'connections'"
+            :class="page === 'connections' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+            class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 transition"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+              Connections & MCP
+            </span>
+            <span class="font-mono text-[11px] text-emerald-400" x-text="connectedCount + '/' + mcpClients.length"></span>
+          </button>
+
+          <button
+            @click="openLogsDrawer()"
+            class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-slate-400 transition hover:bg-slate-800/60 hover:text-slate-200"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" /></svg>
+              Audit Logs
+            </span>
+            <span x-show="logs.some(l => l.level === 'error')" x-cloak class="h-2 w-2 rounded-full bg-rose-500"></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="space-y-2 border-t border-slate-800 p-3">
+        <button
+          @click="settingsTab = 'keys'; showSettings = true"
+          class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          <span class="flex items-center gap-2">
+            <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            Settings
+          </span>
+          <span x-show="openaiKey" x-cloak class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">Key Set</span>
+        </button>
+
+        <div class="flex items-center justify-between rounded-lg bg-slate-900/90 px-3 py-2 text-[11px] ring-1 ring-slate-800">
+          <span class="text-slate-400">API Engine</span>
+          <span class="inline-flex items-center gap-1.5 font-medium" :class="backendOnline ? 'text-emerald-400' : 'text-rose-400'">
+            <span :class="backendOnline ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'" class="h-1.5 w-1.5 rounded-full"></span>
+            <span x-text="backendOnline ? 'Online' : 'Offline'"></span>
           </span>
         </div>
+      </div>
+    </aside>
 
-        <div class="flex flex-wrap gap-1.5">
-          <span class="rounded-md bg-indigo-50 px-2 py-1 font-mono text-[11px] text-indigo-700">extract_invoice_file</span>
-          <span class="rounded-md bg-indigo-50 px-2 py-1 font-mono text-[11px] text-indigo-700">list_invoices</span>
-          <span class="rounded-md bg-indigo-50 px-2 py-1 font-mono text-[11px] text-indigo-700">approve_invoice</span>
+    <!-- Main Workspace -->
+    <div class="flex flex-1 flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 py-3 backdrop-blur">
+        <div class="flex items-center gap-3">
+          <h1 class="text-sm font-semibold text-slate-900" x-text="page === 'connections' ? 'Connections & MCP Integrations' : 'Accounts Payable Overview'"></h1>
+          <!-- Compact Left-Aligned MCP Strip -->
+          <div class="hidden items-center gap-1.5 rounded-lg bg-slate-50 px-2 py-1 ring-1 ring-slate-200/80 md:inline-flex">
+            <template x-for="c in mcpClients" :key="c.id">
+              <button
+                @click="openConnectorPage(c.id)"
+                :title="c.name + (c.connected ? ' — Connected' : ' — Not connected')"
+                class="relative flex h-6 w-6 items-center justify-center rounded-md bg-white transition hover:scale-105"
+                :class="c.connected ? 'ring-1 ring-emerald-400/80' : 'ring-1 ring-slate-200 opacity-75 hover:opacity-100'"
+              >
+                <span x-html="c.svg"></span>
+                <span :class="c.connected ? 'bg-emerald-500' : 'bg-rose-500'" class="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full ring-1 ring-white"></span>
+              </button>
+            </template>
+          </div>
         </div>
 
-        <div>
-          <div class="mb-1.5 flex items-center justify-between">
-            <p class="text-xs font-medium text-slate-700">Claude Code / Cursor Config</p>
-            <button @click="copyMcpConfig()" class="text-xs font-medium text-indigo-600 hover:text-indigo-800" x-text="mcpCopied ? 'Copied!' : 'Copy JSON'"></button>
+        <div class="flex items-center gap-2">
+          <a
+            :href="tab === 'all' ? '/api/v1/invoices/export.csv' : '/api/v1/invoices/export.csv?status=' + tab"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+          >Export CSV</a>
+          <button
+            @click="settingsTab = 'keys'; showSettings = true"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 lg:hidden"
+          >Settings</button>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700">
+            <span x-text="uploading ? uploadProgress : '+ Upload Invoices'"></span>
+            <input type="file" accept=".pdf,.png,.jpg,.jpeg" multiple class="sr-only" @change="handleFileSelect($event)" :disabled="uploading" />
+          </label>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-6xl space-y-5 p-5 sm:p-6">
+
+        <!-- Failure Alert Banner -->
+        <div
+          x-show="lastError"
+          x-cloak
+          x-transition
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900"
+          role="alert"
+        >
+          <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+            <span class="font-semibold">Ingestion Failed:</span>
+            <span class="font-mono text-rose-700" x-text="lastError"></span>
           </div>
-          <pre class="overflow-x-auto rounded-xl bg-slate-900 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100" x-text="mcpConfigJson"></pre>
+          <div class="flex items-center gap-2">
+            <button @click="openLogsDrawer()" class="rounded-md bg-rose-600 px-2.5 py-1 font-medium text-white hover:bg-rose-700">Logs</button>
+            <button @click="lastError = ''" class="font-medium text-rose-700 hover:text-rose-900">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- CONNECTIONS PAGE -->
+        <section x-show="page === 'connections'" x-cloak class="space-y-4">
+          <p class="text-xs text-slate-500">Every connector starts disconnected (red). Save a real endpoint, webhook URL, or MCP config to activate it.</p>
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <template x-for="c in mcpClients" :key="c.id">
+              <div
+                :class="activeConnector === c.id ? 'ring-2 ring-indigo-500' : 'ring-1 ring-slate-200/90'"
+                class="flex flex-col justify-between rounded-xl bg-white p-4 shadow-2xs transition"
+              >
+                <div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200" x-html="c.svg"></span>
+                      <div>
+                        <h3 class="text-xs font-semibold text-slate-900" x-text="c.name"></h3>
+                        <p class="text-[11px] text-slate-500" x-text="c.type"></p>
+                      </div>
+                    </div>
+                    <span
+                      :class="c.connected ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-rose-50 text-rose-700 ring-rose-600/20'"
+                      class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1"
+                    >
+                      <span :class="c.connected ? 'bg-emerald-500' : 'bg-rose-500'" class="h-1.5 w-1.5 rounded-full"></span>
+                      <span x-text="c.connected ? 'Connected' : 'Offline'"></span>
+                    </span>
+                  </div>
+                  <p class="mt-2.5 text-xs leading-relaxed text-slate-600" x-text="c.desc"></p>
+                  <div class="mt-3">
+                    <label class="block text-[11px] font-medium text-slate-700" x-text="c.fieldLabel"></label>
+                    <input
+                      type="text"
+                      x-model="c.configValue"
+                      :placeholder="c.placeholder"
+                      class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                  </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <button x-show="c.connected" @click="disconnectClient(c)" class="text-xs font-medium text-rose-600 hover:text-rose-800">Disconnect</button>
+                  <span x-show="!c.connected" class="text-[11px] text-slate-400">Local config</span>
+                  <button @click="saveClient(c)" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800" x-text="c.connected ? 'Update' : 'Connect'"></button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <!-- DASHBOARD PAGE -->
+        <div x-show="page === 'dashboard'" class="space-y-5">
+
+          <!-- KPI Strip -->
+          <section class="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            <div class="rounded-xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/80">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Processed</p>
+              <p class="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-slate-900" x-text="invoices.length"></p>
+            </div>
+            <div class="rounded-xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/80">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-emerald-700">Auto-Approved</p>
+              <p class="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-emerald-600" x-text="approvedCount"></p>
+            </div>
+            <div class="rounded-xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/80">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-amber-700">Needs Review</p>
+              <p class="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-amber-600" x-text="reviewCount"></p>
+            </div>
+            <div class="rounded-xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/80">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Mean Confidence</p>
+              <p class="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-indigo-600" x-text="avgConfidence"></p>
+            </div>
+          </section>
+
+          <!-- Dropzone + Live Audit Split -->
+          <section class="grid gap-4 lg:grid-cols-5">
+            <div
+              @dragover.prevent="dragging = true"
+              @dragleave.prevent="dragging = false"
+              @drop.prevent="handleDrop($event)"
+              :class="dragging ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-300 bg-white hover:border-indigo-400'"
+              class="flex flex-col items-center justify-center rounded-xl border border-dashed p-5 text-center transition lg:col-span-2"
+            >
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <svg class="h-5 w-5" :class="uploading ? 'animate-bounce' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p class="mt-2.5 text-xs font-semibold text-slate-900">Drop PDF / PNG / JPG Invoices</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">Single or bulk batch · deterministic math audit</p>
+              <label class="mt-3 inline-flex cursor-pointer items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800">
+                <span x-text="uploading ? uploadProgress : 'Select Files'"></span>
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg" multiple class="sr-only" @change="handleFileSelect($event)" :disabled="uploading" />
+              </label>
+
+              <!-- 4-Stage Pipeline Stepper -->
+              <div x-show="uploading" x-cloak class="mt-4 w-full max-w-[240px] space-y-2">
+                <div class="h-1 w-full overflow-hidden rounded-full bg-indigo-100"><div class="animate-shimmer h-full w-full"></div></div>
+                <div class="grid grid-cols-4 gap-1 text-[10px] font-medium">
+                  <template x-for="(label, i) in ['Upload', 'Docling', 'AI Parse', 'Audit']" :key="label">
+                    <div class="flex flex-col items-center gap-1">
+                      <span
+                        :class="pipelineStage > i ? 'bg-emerald-500 text-white' : (pipelineStage === i ? 'bg-indigo-600 text-white animate-pulse' : 'bg-slate-200 text-slate-400')"
+                        class="flex h-4 w-4 items-center justify-center rounded-full text-[9px] transition"
+                        x-text="pipelineStage > i ? '✓' : (i + 1)"
+                      ></span>
+                      <span :class="pipelineStage >= i ? 'text-slate-700' : 'text-slate-400'" x-text="label"></span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Audit Result -->
+            <div class="rounded-xl bg-white p-5 shadow-2xs ring-1 ring-slate-200/80 lg:col-span-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Audit Result</h2>
+                <div class="flex items-center gap-2">
+                  <template x-if="latest">
+                    <button @click="openInvoiceDrawer(latest)" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Inspect &rarr;</button>
+                  </template>
+                  <template x-if="latest">
+                    <span
+                      :class="latest.status === 'approved' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'"
+                      class="rounded-full px-2 py-0.5 text-[11px] font-medium ring-1"
+                      x-text="latest.status === 'approved' ? 'Approved' : 'Needs Review'"
+                    ></span>
+                  </template>
+                </div>
+              </div>
+
+              <template x-if="!latest">
+                <div class="flex h-36 items-center justify-center text-xs text-slate-400">
+                  Upload an invoice to inspect extracted fields and deterministic math verification.
+                </div>
+              </template>
+
+              <template x-if="latest">
+                <div class="mt-3.5 space-y-3.5">
+                  <div class="grid grid-cols-3 gap-3 text-xs">
+                    <div><p class="text-slate-400">Vendor</p><p class="mt-0.5 font-medium text-slate-900" x-text="latest.vendor_name"></p></div>
+                    <div><p class="text-slate-400">Invoice #</p><p class="mt-0.5 font-mono text-slate-800" x-text="latest.invoice_number"></p></div>
+                    <div><p class="text-slate-400">Total</p><p class="mt-0.5 font-mono font-semibold text-indigo-700" x-text="formatMoney(latest.total_amount)"></p></div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="text-slate-500">Confidence</span>
+                      <span class="font-mono font-semibold" :class="latest.confidence_score >= 0.85 ? 'text-emerald-700' : 'text-amber-700'" x-text="Math.round(latest.confidence_score * 100) + '%'"></span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div :style="'width:' + Math.round(latest.confidence_score * 100) + '%'" :class="latest.confidence_score >= 0.85 ? 'bg-emerald-500' : 'bg-amber-500'" class="h-full rounded-full transition-all duration-700"></div>
+                    </div>
+                  </div>
+                  <div x-show="latest.validation_errors.length > 0" class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+                    <template x-for="err in latest.validation_errors" :key="err">
+                      <p x-text="'• ' + err"></p>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </section>
+
+          <!-- Ledger Table -->
+          <section class="overflow-hidden rounded-xl bg-white shadow-2xs ring-1 ring-slate-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+              <div class="flex items-center gap-1" role="tablist">
+                <button @click="tab = 'all'" :class="tab === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-2.5 py-1 text-xs font-medium transition">All (<span x-text="invoices.length"></span>)</button>
+                <button @click="tab = 'needs_review'" :class="tab === 'needs_review' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-2.5 py-1 text-xs font-medium transition">Needs Review (<span x-text="reviewCount"></span>)</button>
+                <button @click="tab = 'approved'" :class="tab === 'approved' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-2.5 py-1 text-xs font-medium transition">Approved (<span x-text="approvedCount"></span>)</button>
+              </div>
+              <button @click="fetchInvoices()" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">Refresh</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
+                <thead class="bg-slate-50/80 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-2.5">Vendor / File</th>
+                    <th class="px-4 py-2.5">Invoice #</th>
+                    <th class="px-4 py-2.5">Total</th>
+                    <th class="px-4 py-2.5">Confidence</th>
+                    <th class="px-4 py-2.5">Status</th>
+                    <th class="px-4 py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <template x-if="filteredInvoices.length === 0">
+                    <tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">No invoices in this queue.</td></tr>
+                  </template>
+                  <template x-for="inv in filteredInvoices" :key="inv.id">
+                    <tr @click="openInvoiceDrawer(inv)" class="cursor-pointer transition hover:bg-slate-50">
+                      <td class="px-4 py-3"><p class="font-medium text-slate-900" x-text="inv.vendor_name"></p><p class="text-[11px] text-slate-400" x-text="inv.filename"></p></td>
+                      <td class="px-4 py-3 font-mono text-slate-700" x-text="inv.invoice_number"></td>
+                      <td class="px-4 py-3 font-mono font-medium tabular-nums text-slate-900" x-text="formatMoney(inv.total_amount)"></td>
+                      <td class="px-4 py-3 font-mono tabular-nums text-slate-700" x-text="Math.round(inv.confidence_score * 100) + '%'"></td>
+                      <td class="px-4 py-3">
+                        <span :class="inv.status === 'approved' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'" class="rounded-full px-2 py-0.5 text-[11px] font-medium ring-1" x-text="inv.status === 'approved' ? 'Approved' : 'Needs Review'"></span>
+                      </td>
+                      <td class="px-4 py-3 text-right" @click.stop>
+                        <button x-show="inv.status === 'needs_review'" @click="approveInvoice(inv.id)" class="rounded-md bg-emerald-600 px-2.5 py-1 font-medium text-white hover:bg-emerald-700">Approve</button>
+                        <button x-show="inv.status === 'approved'" @click="openInvoiceDrawer(inv)" class="text-slate-400 hover:text-slate-700">Inspect</button>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings Modal Popup -->
+  <div x-show="showSettings" x-cloak @keydown.escape.window="showSettings = false" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div x-show="showSettings" x-transition.opacity @click="showSettings = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
+    <div x-show="showSettings" x-transition class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+        <div class="flex items-center gap-1.5">
+          <button @click="settingsTab = 'keys'" :class="settingsTab === 'keys' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-3 py-1.5 text-xs font-medium">Credentials</button>
+          <button @click="settingsTab = 'mcp'" :class="settingsTab === 'mcp' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-3 py-1.5 text-xs font-medium">MCP JSON</button>
+        </div>
+        <button @click="showSettings = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">&times;</button>
+      </div>
+      <div x-show="settingsTab === 'keys'" class="space-y-4 px-5 py-4">
+        <p class="text-xs text-slate-500">Session-only overrides. Production reads from <code class="font-mono text-slate-700">.env</code>.</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-700">OpenAI API Key</label>
+          <input type="password" x-model="openaiKey" placeholder="sk-... (optional)" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700">Gateway <code class="font-mono">X-API-Key</code></label>
+          <input type="password" x-model="apiKey" placeholder="Optional webhook key" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         </div>
       </div>
-
-      <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-3.5">
-        <button
-          @click="openaiKey = ''; apiKey = ''"
-          class="text-xs font-medium text-slate-500 transition hover:text-rose-600"
-        >Clear Keys</button>
-        <button
-          @click="showSettings = false"
-          class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800"
-        >Save & Close</button>
+      <div x-show="settingsTab === 'mcp'" class="space-y-3 px-5 py-4">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-slate-700">Claude / Cursor / Antigravity</span>
+          <button @click="copyMcpConfig()" class="font-medium text-indigo-600 hover:text-indigo-800" x-text="mcpCopied ? 'Copied!' : 'Copy JSON'"></button>
+        </div>
+        <pre class="overflow-x-auto rounded-xl bg-slate-900 p-3.5 font-mono text-[11px] text-slate-100" x-text="mcpConfigJson"></pre>
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3">
+        <button @click="openaiKey = ''; apiKey = ''" class="text-xs font-medium text-slate-500 hover:text-rose-600">Clear</button>
+        <button @click="showSettings = false" class="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-slate-800">Done</button>
       </div>
     </div>
   </div>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-
-    <!-- Left-Aligned Compact Integrations Strip -->
-    <section aria-label="Integrations status" class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-xs ring-1 ring-slate-200/80">
-        <span class="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">MCP</span>
-        <template x-for="c in mcpClients" :key="c.id">
-          <button
-            @click="openConnectorPage(c.id)"
-            :title="c.name + (c.connected ? ' — Connected' : ' — Not configured (click to setup)')"
-            :class="c.connected
-              ? 'ring-2 ring-emerald-400/90 shadow-[0_0_8px_rgba(16,185,129,0.35)] bg-emerald-50/40'
-              : 'ring-1 ring-rose-400/80 shadow-[0_0_6px_rgba(244,63,94,0.2)] bg-rose-50/30 hover:bg-rose-50/60'"
-            class="relative flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 hover:-translate-y-0.5"
-          >
-            <span x-html="c.svg"></span>
-            <span
-              :class="c.connected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"
-              class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ring-2 ring-white"
-            ></span>
-          </button>
-        </template>
-        <button
-          @click="page = page === 'connections' ? 'dashboard' : 'connections'"
-          class="ml-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-slate-800"
-          x-text="page === 'connections' ? '← Dashboard' : 'Connections'"
-        ></button>
-      </div>
-    </section>
-
-    <!-- Dedicated Connections / Integrations Page -->
-    <section x-show="page === 'connections'" x-cloak class="space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-semibold text-slate-900">Connections & MCP Integrations</h2>
-          <p class="text-xs text-slate-500">Every connector stays red until you configure its real endpoint, webhook, or MCP client.</p>
-        </div>
-        <button @click="page = 'dashboard'" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Back to Dashboard</button>
-      </div>
-
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <template x-for="c in mcpClients" :key="c.id">
-          <div
-            :id="'conn-' + c.id"
-            :class="activeConnector === c.id ? 'ring-2 ring-indigo-500' : 'ring-1 ring-slate-200/80'"
-            class="flex flex-col justify-between rounded-xl bg-white p-5 shadow-xs transition"
-          >
-            <div>
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200" x-html="c.svg"></span>
-                  <div>
-                    <h3 class="text-sm font-semibold text-slate-900" x-text="c.name"></h3>
-                    <p class="text-[11px] text-slate-500" x-text="c.type"></p>
-                  </div>
-                </div>
-                <span
-                  :class="c.connected ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-rose-50 text-rose-700 ring-rose-600/20'"
-                  class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1"
-                >
-                  <span :class="c.connected ? 'bg-emerald-500' : 'bg-rose-500'" class="h-1.5 w-1.5 rounded-full"></span>
-                  <span x-text="c.connected ? 'Connected' : 'Not Connected'"></span>
-                </span>
-              </div>
-
-              <p class="mt-3 text-xs text-slate-600" x-text="c.desc"></p>
-
-              <div class="mt-3">
-                <label class="block text-[11px] font-medium text-slate-700" x-text="c.fieldLabel"></label>
-                <input
-                  type="text"
-                  x-model="c.configValue"
-                  :placeholder="c.placeholder"
-                  class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                />
-              </div>
-            </div>
-
-            <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-              <button
-                x-show="c.connected"
-                @click="disconnectClient(c)"
-                class="text-xs font-medium text-rose-600 hover:text-rose-800"
-              >Disconnect</button>
-              <span x-show="!c.connected" class="text-[11px] text-slate-400">Saved locally</span>
-              <button
-                @click="saveClient(c)"
-                class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800"
-                x-text="c.connected ? 'Update' : 'Connect'"
-              ></button>
-            </div>
-          </div>
-        </template>
-      </div>
-    </section>
-
-    <div x-show="page === 'dashboard'" class="space-y-6">
-
-    <!-- Failure Alert Banner (when extraction fails) -->
-    <div
-      x-show="lastError"
-      x-cloak
-      x-transition:enter="transition ease-out duration-200"
-      x-transition:enter-start="opacity-0 -translate-y-1"
-      x-transition:enter-end="opacity-100 translate-y-0"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
-      role="alert"
-    >
-      <div class="flex items-start gap-2.5">
-        <svg class="mt-0.5 h-4 w-4 shrink-0 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.1 12.27A2 2 0 004.92 19h14.16a2 2 0 001.73-2.87l-7.1-12.27a2 2 0 00-3.42 0z" />
-        </svg>
-        <div>
-          <p class="text-xs font-semibold text-rose-900">Ingestion Failed — No Corrupt Data Written</p>
-          <p class="mt-0.5 font-mono text-xs text-rose-700" x-text="lastError"></p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button @click="openLogsDrawer()" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-rose-700">Inspect Logs</button>
-        <button @click="lastError = ''" class="text-xs font-medium text-rose-700 hover:text-rose-900">Dismiss</button>
-      </div>
-    </div>
-
-    <!-- KPI Strip -->
-    <section aria-label="Accounts payable metrics" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <div class="rounded-xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:ring-slate-300">
-        <p class="text-xs font-medium text-slate-500">Invoices Processed</p>
-        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900" x-text="invoices.length"></p>
-      </div>
-      <div class="rounded-xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
-        <p class="text-xs font-medium text-emerald-700">Auto-Approved</p>
-        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-emerald-600" x-text="approvedCount"></p>
-      </div>
-      <div class="rounded-xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:ring-amber-200">
-        <p class="text-xs font-medium text-amber-700">Exception Queue</p>
-        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-amber-600" x-text="reviewCount"></p>
-      </div>
-      <div class="rounded-xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:ring-indigo-200">
-        <p class="text-xs font-medium text-slate-500">Mean Confidence</p>
-        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-indigo-600" x-text="avgConfidence"></p>
-      </div>
-    </section>
-
-    <!-- Upload + Live Audit Preview -->
-    <section class="grid gap-6 lg:grid-cols-5">
-      <div class="lg:col-span-2">
-        <div
-          @dragover.prevent="dragging = true"
-          @dragleave.prevent="dragging = false"
-          @drop.prevent="handleDrop($event)"
-          :class="dragging ? 'border-indigo-500 bg-indigo-50/60 scale-[1.01]' : 'border-slate-300 bg-white hover:border-indigo-400'"
-          class="flex h-full flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-all duration-200"
-        >
-          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
-            <svg class="h-6 w-6" :class="uploading ? 'animate-bounce' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-          </div>
-          <h2 class="mt-3 text-sm font-semibold text-slate-900">Ingest Vendor Invoices</h2>
-          <p class="mt-1 text-xs text-slate-500">Drop one or multiple PDF, PNG, or JPG files</p>
-
-          <label class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2">
-            <span x-text="uploading ? uploadProgress : 'Choose Document(s)'"></span>
-            <input type="file" accept=".pdf,.png,.jpg,.jpeg" multiple class="sr-only" @change="handleFileSelect($event)" :disabled="uploading" />
-          </label>
-
-          <div x-show="uploading" x-cloak class="mt-4 w-full max-w-[260px] space-y-2">
-            <div class="h-1.5 w-full overflow-hidden rounded-full bg-indigo-100">
-              <div class="animate-shimmer h-full w-full"></div>
-            </div>
-            <div class="grid grid-cols-4 gap-1 text-[10px] font-medium">
-              <template x-for="(label, i) in ['Upload', 'Docling', 'AI Parse', 'Math Gate']" :key="label">
-                <div class="flex flex-col items-center gap-1">
-                  <span
-                    :class="pipelineStage > i ? 'bg-emerald-500 text-white scale-100' : (pipelineStage === i ? 'bg-indigo-600 text-white animate-pulse scale-110' : 'bg-slate-200 text-slate-400')"
-                    class="flex h-4 w-4 items-center justify-center rounded-full text-[9px] transition-all duration-300"
-                    x-text="pipelineStage > i ? '✓' : (i + 1)"
-                  ></span>
-                  <span :class="pipelineStage >= i ? 'text-slate-700' : 'text-slate-400'" x-text="label"></span>
-                </div>
-              </template>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Audit Card -->
-      <div class="rounded-xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80 lg:col-span-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h2 class="text-sm font-semibold text-slate-900">Latest Audit Result</h2>
-          <div class="flex items-center gap-2">
-            <template x-if="latest">
-              <button @click="openInvoiceDrawer(latest)" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Open Inspector &rarr;</button>
-            </template>
-            <template x-if="latest">
-              <span
-                :class="latest.status === 'approved' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'"
-                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1"
-                x-text="latest.status === 'approved' ? 'Approved' : 'Needs Review'"
-              ></span>
-            </template>
-          </div>
-        </div>
-
-        <template x-if="!latest">
-          <div class="flex h-40 flex-col items-center justify-center text-center text-xs text-slate-400">
-            <p>Upload a document to inspect extracted line items, totals, and deterministic audit checks.</p>
-          </div>
-        </template>
-
-        <template x-if="latest">
-          <div class="mt-4 space-y-4">
-            <div class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-              <div>
-                <p class="text-xs text-slate-500">Vendor</p>
-                <p class="font-medium text-slate-900" x-text="latest.vendor_name"></p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500">Invoice #</p>
-                <p class="font-mono text-xs font-medium text-slate-800" x-text="latest.invoice_number"></p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500">Date</p>
-                <p class="font-mono text-xs text-slate-800" x-text="latest.invoice_date"></p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500">Subtotal</p>
-                <p class="font-mono font-medium tabular-nums" x-text="formatMoney(latest.subtotal)"></p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500">Tax</p>
-                <p class="font-mono font-medium tabular-nums" x-text="formatMoney(latest.tax)"></p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500">Total</p>
-                <p class="font-mono font-semibold tabular-nums text-indigo-700" x-text="formatMoney(latest.total_amount)"></p>
-              </div>
-            </div>
-
-            <!-- Animated Confidence Gauge -->
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="font-medium text-slate-500">Extraction Confidence</span>
-                <span class="font-mono font-semibold tabular-nums" :class="latest.confidence_score >= 0.85 ? 'text-emerald-700' : 'text-amber-700'" x-text="Math.round(latest.confidence_score * 100) + '%'"></span>
-              </div>
-              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  :style="'width: ' + Math.round(latest.confidence_score * 100) + '%'"
-                  :class="latest.confidence_score >= 0.85 ? 'bg-emerald-500' : 'bg-amber-500'"
-                  class="h-full rounded-full transition-all duration-700 ease-out"
-                ></div>
-              </div>
-            </div>
-
-            <div x-show="latest.validation_errors.length > 0" class="rounded-lg bg-amber-50 p-3 ring-1 ring-amber-200">
-              <p class="text-xs font-semibold text-amber-900">Deterministic Audit Flags</p>
-              <ul class="mt-1 list-disc space-y-1 pl-4 text-xs text-amber-800">
-                <template x-for="err in latest.validation_errors" :key="err">
-                  <li x-text="err"></li>
-                </template>
-              </ul>
-            </div>
-          </div>
-        </template>
-      </div>
-    </section>
-
-    <!-- Ledger Table -->
-    <section class="overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-slate-200/80">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3.5">
-        <div class="flex items-center gap-1.5" role="tablist" aria-label="Filter invoices">
-          <button role="tab" @click="tab = 'all'" :class="tab === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition">All (<span x-text="invoices.length"></span>)</button>
-          <button role="tab" @click="tab = 'needs_review'" :class="tab === 'needs_review' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'" class="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition">Needs Review (<span x-text="reviewCount"></span>)</button>
-          <button role="tab" @click="tab = 'approved'" :class="tab === 'approved' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'" class="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition">Approved (<span x-text="approvedCount"></span>)</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <a
-            :href="tab === 'all' ? '/api/v1/invoices/export.csv' : '/api/v1/invoices/export.csv?status=' + tab"
-            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-          >
-            <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Export CSV
-          </a>
-          <button @click="fetchInvoices()" class="min-h-[36px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Refresh</button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-          <thead class="bg-slate-50 text-xs font-medium uppercase tracking-wider text-slate-500">
-            <tr>
-              <th class="px-5 py-3">Vendor / Source</th>
-              <th class="px-5 py-3">Invoice #</th>
-              <th class="px-5 py-3">Total</th>
-              <th class="px-5 py-3">Confidence</th>
-              <th class="px-5 py-3">Audit Status</th>
-              <th class="px-5 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 bg-white">
-            <template x-if="filteredInvoices.length === 0">
-              <tr>
-                <td colspan="6" class="px-5 py-10 text-center text-xs text-slate-400">No invoices in this queue.</td>
-              </tr>
-            </template>
-            <template x-for="inv in filteredInvoices" :key="inv.id">
-              <tr @click="openInvoiceDrawer(inv)" class="cursor-pointer transition hover:bg-slate-50/90">
-                <td class="px-5 py-3.5">
-                  <p class="font-medium text-slate-900" x-text="inv.vendor_name"></p>
-                  <p class="text-xs text-slate-500" x-text="inv.filename"></p>
-                </td>
-                <td class="px-5 py-3.5 font-mono text-xs text-slate-700" x-text="inv.invoice_number"></td>
-                <td class="px-5 py-3.5 font-mono font-medium tabular-nums text-slate-900" x-text="formatMoney(inv.total_amount)"></td>
-                <td class="px-5 py-3.5 font-mono text-xs tabular-nums text-slate-700" x-text="Math.round(inv.confidence_score * 100) + '%'"></td>
-                <td class="px-5 py-3.5">
-                  <span
-                    :class="inv.status === 'approved' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'"
-                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1"
-                    x-text="inv.status === 'approved' ? 'Approved' : 'Needs Review'"
-                  ></span>
-                </td>
-                <td class="px-5 py-3.5 text-right" @click.stop>
-                  <div class="inline-flex items-center gap-2">
-                    <button @click="openInvoiceDrawer(inv)" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Inspect</button>
-                    <template x-if="inv.status === 'needs_review'">
-                      <button @click="approveInvoice(inv.id)" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-emerald-700">Approve</button>
-                    </template>
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-    </section>
-    </div>
-  </main>
-
-  <!-- Right-Side Slide-Over Drawer (Inspector & Failure Logs) -->
+  <!-- Right-Side Slide-Over Drawer -->
   <div x-show="drawerOpen" x-cloak class="fixed inset-0 z-40 overflow-hidden" role="dialog" aria-modal="true">
-    <div
-      x-show="drawerOpen"
-      x-transition:enter="transition-opacity ease-out duration-200"
-      x-transition:enter-start="opacity-0"
-      x-transition:enter-end="opacity-100"
-      x-transition:leave="transition-opacity ease-in duration-150"
-      x-transition:leave-start="opacity-100"
-      x-transition:leave-end="opacity-0"
-      @click="drawerOpen = false"
-      class="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"
-    ></div>
-
+    <div x-show="drawerOpen" x-transition.opacity @click="drawerOpen = false" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"></div>
     <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
       <div
         x-show="drawerOpen"
@@ -573,121 +449,47 @@
         x-transition:leave-end="translate-x-full"
         class="pointer-events-auto flex w-screen max-w-lg flex-col bg-white shadow-2xl ring-1 ring-slate-200"
       >
-        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <div class="flex items-center gap-2">
-            <button
-              @click="drawerMode = 'invoice'"
-              :class="drawerMode === 'invoice' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
-              class="rounded-lg px-3 py-1.5 text-xs font-medium transition"
-            >Invoice Audit</button>
-            <button
-              @click="drawerMode = 'logs'"
-              :class="drawerMode === 'logs' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
-              class="rounded-lg px-3 py-1.5 text-xs font-medium transition"
-            >Pipeline Logs (<span x-text="logs.length"></span>)</button>
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div class="flex items-center gap-1.5">
+            <button @click="drawerMode = 'invoice'" :class="drawerMode === 'invoice' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-3 py-1.5 text-xs font-medium">Invoice Audit</button>
+            <button @click="drawerMode = 'logs'" :class="drawerMode === 'logs' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="rounded-lg px-3 py-1.5 text-xs font-medium">Logs (<span x-text="logs.length"></span>)</button>
           </div>
-          <button @click="drawerOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close drawer">
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-          </button>
+          <button @click="drawerOpen = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">&times;</button>
         </div>
-
-        <div class="flex-1 overflow-y-auto p-6">
-          <!-- Invoice Inspector View -->
-          <template x-if="drawerMode === 'invoice'">
-            <div>
-              <template x-if="!selectedInvoice">
-                <p class="py-12 text-center text-xs text-slate-400">Select an invoice row to inspect its audit trail.</p>
-              </template>
-              <template x-if="selectedInvoice">
-                <div class="space-y-5">
-                  <div class="flex items-start justify-between">
-                    <div>
-                      <h3 class="text-base font-semibold text-slate-900" x-text="selectedInvoice.vendor_name"></h3>
-                      <p class="font-mono text-xs text-slate-500" x-text="selectedInvoice.invoice_number + ' · ' + selectedInvoice.invoice_date"></p>
-                    </div>
-                    <span
-                      :class="selectedInvoice.status === 'approved' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-800 ring-amber-600/20'"
-                      class="rounded-full px-2.5 py-0.5 text-xs font-medium ring-1"
-                      x-text="selectedInvoice.status === 'approved' ? 'Approved' : 'Needs Review'"
-                    ></span>
-                  </div>
-
-                  <div class="grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-4 text-xs ring-1 ring-slate-200/70">
-                    <div><p class="text-slate-500">Subtotal</p><p class="mt-1 font-mono text-sm font-semibold" x-text="formatMoney(selectedInvoice.subtotal)"></p></div>
-                    <div><p class="text-slate-500">Tax</p><p class="mt-1 font-mono text-sm font-semibold" x-text="formatMoney(selectedInvoice.tax)"></p></div>
-                    <div><p class="text-slate-500">Total</p><p class="mt-1 font-mono text-sm font-semibold text-indigo-700" x-text="formatMoney(selectedInvoice.total_amount)"></p></div>
-                  </div>
-
-                  <div x-show="selectedInvoice.validation_errors.length > 0" class="rounded-xl bg-rose-50 p-4 ring-1 ring-rose-200">
-                    <p class="text-xs font-semibold text-rose-900">Audit Failures</p>
-                    <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs text-rose-800">
-                      <template x-for="err in selectedInvoice.validation_errors" :key="err">
-                        <li x-text="err"></li>
-                      </template>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Extracted JSON Payload</p>
-                    <pre class="max-h-72 overflow-auto rounded-xl bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-slate-100" x-text="JSON.stringify(selectedInvoice.raw_extraction, null, 2)"></pre>
-                  </div>
+        <div class="flex-1 overflow-y-auto p-5">
+          <template x-if="drawerMode === 'invoice' && selectedInvoice">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900" x-text="selectedInvoice.vendor_name"></h3>
+                  <p class="font-mono text-xs text-slate-500" x-text="selectedInvoice.invoice_number + ' · ' + selectedInvoice.invoice_date"></p>
                 </div>
-              </template>
-            </div>
-          </template>
-
-          <!-- Pipeline & Failure Logs View -->
-          <template x-if="drawerMode === 'logs'">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <p class="text-xs text-slate-500">Live ingestion & validation trace</p>
-                <button x-show="logs.length" @click="logs = []" class="text-xs font-medium text-slate-500 hover:text-slate-800">Clear</button>
+                <span :class="selectedInvoice.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'" class="rounded-full px-2.5 py-0.5 text-xs font-medium" x-text="selectedInvoice.status"></span>
               </div>
-              <template x-if="logs.length === 0">
-                <p class="py-12 text-center text-xs text-slate-400">No events recorded yet. Upload a document to inspect pipeline logs.</p>
-              </template>
+              <pre class="max-h-96 overflow-auto rounded-xl bg-slate-900 p-4 font-mono text-[11px] text-slate-100" x-text="JSON.stringify(selectedInvoice.raw_extraction, null, 2)"></pre>
+            </div>
+          </template>
+          <template x-if="drawerMode === 'logs'">
+            <div class="space-y-2.5">
+              <template x-if="logs.length === 0"><p class="py-10 text-center text-xs text-slate-400">No events yet.</p></template>
               <template x-for="log in logs" :key="log.id">
-                <div
-                  :class="log.level === 'error' ? 'border-rose-200 bg-rose-50/70' : (log.level === 'warn' ? 'border-amber-200 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70')"
-                  class="rounded-xl border p-3.5 text-xs"
-                >
-                  <div class="flex items-center justify-between">
-                    <span
-                      :class="log.level === 'error' ? 'text-rose-700' : (log.level === 'warn' ? 'text-amber-800' : 'text-emerald-700')"
-                      class="font-semibold uppercase tracking-wider"
-                      x-text="log.title"
-                    ></span>
-                    <span class="font-mono text-[11px] text-slate-400" x-text="log.time"></span>
-                  </div>
-                  <p class="mt-1.5 break-words font-mono text-[11px] text-slate-700" x-text="log.detail"></p>
+                <div :class="log.level === 'error' ? 'border-rose-200 bg-rose-50/70' : (log.level === 'warn' ? 'border-amber-200 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70')" class="rounded-lg border p-3 text-xs">
+                  <div class="flex justify-between font-semibold"><span x-text="log.title"></span><span class="font-mono text-[10px] text-slate-400" x-text="log.time"></span></div>
+                  <p class="mt-1 break-words font-mono text-[11px] text-slate-700" x-text="log.detail"></p>
                 </div>
               </template>
             </div>
           </template>
         </div>
-
-        <div x-show="drawerMode === 'invoice' && selectedInvoice && selectedInvoice.status === 'needs_review'" class="border-t border-slate-200 bg-slate-50 px-6 py-4">
-          <button
-            @click="approveInvoice(selectedInvoice.id)"
-            class="w-full rounded-lg bg-emerald-600 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
-          >Approve & Post to Ledger</button>
+        <div x-show="drawerMode === 'invoice' && selectedInvoice && selectedInvoice.status === 'needs_review'" class="border-t border-slate-200 bg-slate-50 p-4">
+          <button @click="approveInvoice(selectedInvoice.id)" class="w-full rounded-lg bg-emerald-600 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Approve & Post to Ledger</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Animated Toast Notification -->
-  <div
-    x-show="toast.show"
-    x-cloak
-    x-transition:enter="transform transition ease-out duration-250"
-    x-transition:enter-start="opacity-0 translate-y-3 scale-95"
-    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-    x-transition:leave="transform transition ease-in duration-150"
-    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-    x-transition:leave-end="opacity-0 translate-y-2 scale-95"
-    class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl ring-1 ring-white/10"
-  >
+  <!-- Toast -->
+  <div x-show="toast.show" x-cloak x-transition class="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-xl">
     <span :class="toast.type === 'error' ? 'bg-rose-400' : (toast.type === 'warn' ? 'bg-amber-400' : 'bg-emerald-400')" class="h-2 w-2 rounded-full"></span>
     <span x-text="toast.message"></span>
   </div>
@@ -700,19 +502,14 @@
         selectedInvoice: null,
         logs: [],
         tab: 'all',
+        page: 'dashboard',
+        activeConnector: '',
         apiKey: '',
         openaiKey: '',
         showSettings: false,
         settingsTab: 'keys',
         mcpCopied: false,
-        mcpConfigJson: JSON.stringify({
-          mcpServers: {
-            ledgergate: {
-              command: 'python',
-              args: ['-m', 'app.mcp_server'],
-            },
-          },
-        }, null, 2),
+        mcpConfigJson: JSON.stringify({ mcpServers: { ledgergate: { command: 'python', args: ['-m', 'app.mcp_server'] } } }, null, 2),
         drawerOpen: false,
         drawerMode: 'invoice',
         dragging: false,
@@ -722,94 +519,22 @@
         toast: { show: false, message: '', type: 'info' },
         backendOnline: false,
         lastError: '',
-        page: 'dashboard',
-        activeConnector: '',
         mcpClients: [
-          {
-            id: 'claude',
-            name: 'Claude',
-            type: 'MCP Client (stdio)',
-            desc: 'Connect Claude Code or Claude Desktop to audit invoices via MCP tools.',
-            fieldLabel: 'MCP Command / Config Path',
-            placeholder: 'python -m app.mcp_server',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-[#D97757]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>',
-          },
-          {
-            id: 'antigravity',
-            name: 'Antigravity',
-            type: 'MCP Agent',
-            desc: 'Expose extract_invoice_file, list_invoices, and approve_invoice to Antigravity.',
-            fieldLabel: 'MCP Server Name',
-            placeholder: 'ledgergate',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 18-8-4-8 4 8-18z"/></svg>',
-          },
-          {
-            id: 'cursor',
-            name: 'Cursor',
-            type: 'MCP IDE Client',
-            desc: 'Add LedgerGate to .cursor/mcp.json for direct invoice tool calls.',
-            fieldLabel: 'Workspace Path',
-            placeholder: 'd:/AI startups/AI_Automation/doc-extract-pipeline',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-slate-900" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l16 7-7 2.5L10.5 20 4 3z"/></svg>',
-          },
-          {
-            id: 'gmail',
-            name: 'Gmail',
-            type: 'Inbound Trigger',
-            desc: 'Forward invoice attachments from Gmail (via n8n/Make) to POST /api/v1/extract.',
-            fieldLabel: 'Gmail Label / Forwarding Webhook',
-            placeholder: 'invoices@company.com or n8n webhook URL',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-[#EA4335]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-          },
-          {
-            id: 'n8n',
-            name: 'n8n',
-            type: 'Workflow Automation',
-            desc: 'Trigger extractions and sync approved invoices automatically via n8n HTTP node.',
-            fieldLabel: 'n8n Webhook URL',
-            placeholder: 'https://n8n.yourdomain.com/webhook/invoices',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-[#EA4B71]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 12h4l3-4M12.5 12l3 4"/></svg>',
-          },
-          {
-            id: 'sheets',
-            name: 'Sheets',
-            type: 'Ledger Export',
-            desc: 'Sync approved invoice rows into Google Sheets or download via CSV export.',
-            fieldLabel: 'Spreadsheet ID / Webhook',
-            placeholder: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs...',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-[#0F9D58]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>',
-          },
-          {
-            id: 'slack',
-            name: 'Slack',
-            type: 'HITL Alerts',
-            desc: 'Send instant alerts to #finance-review when an invoice fails math audit.',
-            fieldLabel: 'Slack Incoming Webhook URL',
-            placeholder: 'https://hooks.slack.com/services/...',
-            configValue: '',
-            connected: false,
-            svg: '<svg class="h-4 w-4 text-[#4A154B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-          },
+          { id: 'claude', name: 'Claude', type: 'MCP Client', desc: 'Connect Claude Code or Desktop to audit invoices via MCP.', fieldLabel: 'MCP Command', placeholder: 'python -m app.mcp_server', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>' },
+          { id: 'antigravity', name: 'Antigravity', type: 'MCP Agent', desc: 'Expose extract, list, and approve tools to Antigravity.', fieldLabel: 'Server Name', placeholder: 'ledgergate', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 18-8-4-8 4 8-18z"/></svg>' },
+          { id: 'cursor', name: 'Cursor', type: 'MCP IDE', desc: 'Add LedgerGate to .cursor/mcp.json for direct tool calls.', fieldLabel: 'Workspace Path', placeholder: 'd:/.../doc-extract-pipeline', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-slate-900" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l16 7-7 2.5L10.5 20 4 3z"/></svg>' },
+          { id: 'gmail', name: 'Gmail', type: 'Inbound Trigger', desc: 'Forward Gmail invoice attachments to POST /api/v1/extract.', fieldLabel: 'Gmail / Webhook', placeholder: 'invoices@company.com', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-[#EA4335]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>' },
+          { id: 'n8n', name: 'n8n', type: 'Workflow', desc: 'Automate ingestion and ERP sync via n8n HTTP node.', fieldLabel: 'Webhook URL', placeholder: 'https://n8n.domain/webhook/invoices', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-[#EA4B71]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 12h4l3-4M12.5 12l3 4"/></svg>' },
+          { id: 'sheets', name: 'Sheets', type: 'Export', desc: 'Sync approved invoices to Google Sheets or CSV.', fieldLabel: 'Spreadsheet ID', placeholder: '1BxiMVs0XRA5nFMd...', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-[#0F9D58]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>' },
+          { id: 'slack', name: 'Slack', type: 'HITL Alerts', desc: 'Alert #finance-review when an invoice fails math audit.', fieldLabel: 'Webhook URL', placeholder: 'https://hooks.slack.com/services/...', configValue: '', connected: false, svg: '<svg class="h-3.5 w-3.5 text-[#4A154B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>' },
         ],
 
         get approvedCount() { return this.invoices.filter((i) => i.status === 'approved').length; },
         get reviewCount() { return this.invoices.filter((i) => i.status === 'needs_review').length; },
+        get connectedCount() { return this.mcpClients.filter((c) => c.connected).length; },
         get avgConfidence() {
           if (!this.invoices.length) return '—';
-          const avg = this.invoices.reduce((a, i) => a + Number(i.confidence_score), 0) / this.invoices.length;
-          return `${Math.round(avg * 100)}%`;
+          return `${Math.round((this.invoices.reduce((a, i) => a + Number(i.confidence_score), 0) / this.invoices.length) * 100)}%`;
         },
         get filteredInvoices() {
           return this.tab === 'all' ? this.invoices : this.invoices.filter((i) => i.status === this.tab);
@@ -822,71 +547,49 @@
           return h;
         },
         formatMoney(v) { return `$${Number(v).toFixed(2)}`; },
-        async copyMcpConfig() {
-          await navigator.clipboard.writeText(this.mcpConfigJson);
-          this.mcpCopied = true;
-          setTimeout(() => { this.mcpCopied = false; }, 1800);
-        },
         showToast(message, type = 'info') {
           this.toast = { show: true, message, type };
           clearTimeout(this._toastTimer);
           this._toastTimer = setTimeout(() => { this.toast.show = false; }, 3000);
         },
-        openConnectorPage(id) {
-          this.activeConnector = id;
-          this.page = 'connections';
+        async copyMcpConfig() {
+          await navigator.clipboard.writeText(this.mcpConfigJson);
+          this.mcpCopied = true;
+          this.showToast('MCP JSON copied');
+          setTimeout(() => { this.mcpCopied = false; }, 1800);
         },
+        openConnectorPage(id) { this.activeConnector = id; this.page = 'connections'; },
         saveClient(c) {
-          if (!c.configValue.trim()) {
-            this.lastError = `Enter a valid ${c.fieldLabel} to connect ${c.name}.`;
-            return;
-          }
+          if (!c.configValue.trim()) { this.lastError = `Enter ${c.fieldLabel} for ${c.name}.`; return; }
           c.connected = true;
           this.persistConnectors();
-          this.pushLog('info', `${c.name} Connected`, `${c.fieldLabel}: ${c.configValue}`);
-          this.showToast(`${c.name} connected`, 'info');
+          this.pushLog('info', `${c.name} Connected`, c.configValue);
+          this.showToast(`${c.name} connected`);
         },
         disconnectClient(c) {
-          c.connected = false;
-          c.configValue = '';
+          c.connected = false; c.configValue = '';
           this.persistConnectors();
-          this.pushLog('warn', `${c.name} Disconnected`, 'Configuration cleared');
+          this.pushLog('warn', `${c.name} Disconnected`, 'Cleared');
           this.showToast(`${c.name} disconnected`, 'warn');
         },
         persistConnectors() {
-          const saved = {};
-          this.mcpClients.forEach((c) => { saved[c.id] = { connected: c.connected, configValue: c.configValue }; });
-          localStorage.setItem('ledgergate_connectors', JSON.stringify(saved));
+          const s = {};
+          this.mcpClients.forEach((c) => { s[c.id] = { connected: c.connected, configValue: c.configValue }; });
+          localStorage.setItem('ledgergate_connectors', JSON.stringify(s));
         },
         loadConnectors() {
           try {
-            const saved = JSON.parse(localStorage.getItem('ledgergate_connectors') || '{}');
+            const s = JSON.parse(localStorage.getItem('ledgergate_connectors') || '{}');
             this.mcpClients.forEach((c) => {
-              if (saved[c.id]) {
-                c.connected = Boolean(saved[c.id].connected && saved[c.id].configValue);
-                c.configValue = saved[c.id].configValue || '';
-              }
+              if (s[c.id]) { c.connected = Boolean(s[c.id].connected && s[c.id].configValue); c.configValue = s[c.id].configValue || ''; }
             });
           } catch (_) {}
         },
         pushLog(level, title, detail) {
-          this.logs.unshift({
-            id: Date.now() + Math.random(),
-            level,
-            title,
-            detail,
-            time: new Date().toLocaleTimeString(),
-          });
+          this.logs.unshift({ id: Date.now() + Math.random(), level, title, detail, time: new Date().toLocaleTimeString() });
         },
-        openInvoiceDrawer(inv) {
-          this.selectedInvoice = inv;
-          this.drawerMode = 'invoice';
-          this.drawerOpen = true;
-        },
-        openLogsDrawer() {
-          this.drawerMode = 'logs';
-          this.drawerOpen = true;
-        },
+        openInvoiceDrawer(inv) { this.selectedInvoice = inv; this.drawerMode = 'invoice'; this.drawerOpen = true; },
+        openLogsDrawer() { this.drawerMode = 'logs'; this.drawerOpen = true; },
 
         async init() {
           this.loadConnectors();
@@ -895,64 +598,43 @@
           setInterval(() => this.checkHealth(), 15000);
         },
         async checkHealth() {
-          try {
-            const res = await fetch('/health');
-            this.backendOnline = res.ok;
-          } catch (_) {
-            this.backendOnline = false;
-          }
+          try { this.backendOnline = (await fetch('/health')).ok; } catch (_) { this.backendOnline = false; }
         },
         async fetchInvoices() {
           try {
             const res = await fetch('/api/v1/invoices', { headers: this.headers() });
             if (res.ok) this.invoices = await res.json();
-          } catch (err) {
-            this.pushLog('error', 'API Unreachable', err.message);
-          }
+          } catch (err) { this.pushLog('error', 'API Error', err.message); }
         },
-        handleDrop(e) {
-          this.dragging = false;
-          const files = Array.from(e.dataTransfer.files || []);
-          if (files.length) this.uploadFiles(files);
-        },
-        handleFileSelect(e) {
-          const files = Array.from(e.target.files || []);
-          if (files.length) this.uploadFiles(files);
-          e.target.value = '';
-        },
+        handleDrop(e) { this.dragging = false; const f = Array.from(e.dataTransfer.files || []); if (f.length) this.uploadFiles(f); },
+        handleFileSelect(e) { const f = Array.from(e.target.files || []); if (f.length) this.uploadFiles(f); e.target.value = ''; },
         async uploadFiles(files) {
-          this.uploading = true;
-          this.lastError = '';
-          const total = files.length;
-          for (let idx = 0; idx < total; idx++) {
-            const file = files[idx];
-            this.uploadProgress = total > 1 ? `Auditing ${idx + 1} of ${total}...` : 'Auditing Document...';
+          this.uploading = true; this.lastError = '';
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            this.uploadProgress = files.length > 1 ? `Auditing ${i + 1}/${files.length}...` : 'Auditing...';
             this.pipelineStage = 1;
-            const stageTimer = setInterval(() => { if (this.pipelineStage < 3) this.pipelineStage++; }, 900);
-            this.pushLog('info', 'Ingestion Started', `POST /api/v1/extract (${file.name})`);
-            const form = new FormData();
-            form.append('file', file);
+            const timer = setInterval(() => { if (this.pipelineStage < 3) this.pipelineStage++; }, 900);
+            this.pushLog('info', 'Ingestion Started', file.name);
+            const form = new FormData(); form.append('file', file);
             try {
               const res = await fetch('/api/v1/extract', { method: 'POST', headers: this.headers(), body: form });
               const data = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
-              if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.detail || 'Extraction failed'}`);
-              this.pipelineStage = 4;
-              this.latest = data;
+              if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.detail || 'Failed'}`);
+              this.pipelineStage = 4; this.latest = data;
               if (data.status === 'needs_review') {
-                this.pushLog('warn', 'Routed to Exception Queue', `${file.name}: ${data.validation_errors.join(' | ')}`);
-                this.showToast(`${file.name} flagged for review`, 'warn');
+                this.pushLog('warn', 'Flagged for Review', `${file.name}: ${data.validation_errors.join(' | ')}`);
+                this.showToast(`${file.name} needs review`, 'warn');
               } else {
-                this.pushLog('info', 'Auto-Approved', `${data.vendor_name} · ${data.invoice_number} (${this.formatMoney(data.total_amount)})`);
-                this.showToast(`${data.vendor_name} auto-approved`, 'info');
+                this.pushLog('info', 'Auto-Approved', `${data.vendor_name} · ${this.formatMoney(data.total_amount)}`);
+                this.showToast(`${data.vendor_name} approved`);
               }
               await this.fetchInvoices();
             } catch (err) {
               this.lastError = `${file.name} — ${err.message}`;
-              this.pushLog('error', 'Pipeline Failed', `${file.name}: ${err.message}`);
+              this.pushLog('error', 'Pipeline Failed', err.message);
               this.showToast(`Failed: ${file.name}`, 'error');
-            } finally {
-              clearInterval(stageTimer);
-            }
+            } finally { clearInterval(timer); }
           }
           this.uploading = false;
         },
@@ -962,7 +644,8 @@
             const updated = await res.json();
             if (this.latest?.id === id) this.latest = updated;
             if (this.selectedInvoice?.id === id) this.selectedInvoice = updated;
-            this.pushLog('info', 'Manually Approved', `Invoice #${id} posted to ledger`);
+            this.pushLog('info', 'Approved', `Invoice #${id} posted`);
+            this.showToast(`Invoice #${id} approved`);
             await this.fetchInvoices();
           }
         },
