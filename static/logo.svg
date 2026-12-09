@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="lg-accent" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="55%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#lg-bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#334155" stroke-opacity="0.7" stroke-width="1.5"/>
+  <!-- Abstract Ledger Gate + Precision Checkmark -->
+  <path d="M18 19C18 16.7909 19.7909 15 22 15H36L46 25V45C46 47.2091 44.2091 49 42 49H22C19.7909 49 18 47.2091 18 45V19Z" stroke="url(#lg-accent)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M35 15V25H46" stroke="url(#lg-accent)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M25.5 35.5L30 40L39 30.5" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
