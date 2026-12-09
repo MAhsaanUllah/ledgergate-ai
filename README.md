@@ -101,11 +101,10 @@ ledgergate-ai/
 
 ## Quick Start
 
-### Option 1: Docker Compose (FastAPI + PostgreSQL 16)
+### Option 1: One-Command Open-Source Launch (Docker + PostgreSQL 16)
+No manual `.env` setup required — clone, run one command, and paste your free Gemini / OpenAI / DeepSeek key directly in the UI **Settings (BYOK)** modal:
 ```bash
-cp .env.example .env
-# Add your GEMINI_API_KEY (or OPENAI_API_KEY / DEEPSEEK_API_KEY) in .env
-docker compose up --build
+git clone https://github.com/MAhsaanUllah/ledgergate-ai.git && cd ledgergate-ai && docker compose up --build
 ```
 
 ### Option 2: Local Python (Zero-Config SQLite Fallback)
