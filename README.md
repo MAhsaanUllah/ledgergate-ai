@@ -41,17 +41,17 @@ Most "AI invoice extractors" are thin `PyPDF2 -> LLM -> Database` wrappers. In r
 
 ```mermaid
 flowchart LR
-    A["PDF / PNG / JPG<br/>Web UI · n8n · MCP"] --> B["SHA-256 Hash Check<br/>(Idempotency Cache)"]
-    B -- "Cache Hit" --> G[("PostgreSQL / SQLite")]
-    B -- "New File" --> C["Docling Parser<br/>(Layout -> Markdown)"]
-    C --> D["Pydantic AI Agent<br/>(Gemini / OpenAI / DeepSeek)"]
-    D --> E{"Deterministic Audit Gate<br/>Decimal Math + Confidence >= 0.85"}
-    E -- "Math Mismatch (1x)" --> D
-    E -- "Pass + Unique" --> F["Status: approved"]
-    E -- "Fail / Low Conf / Duplicate" --> H["Status: needs_review<br/>(HITL Exception Queue)"]
+    A["Invoice Upload (PDF / PNG / JPG)"] --> B["SHA-256 Idempotency Cache"]
+    B -->|Cache Hit| G[("PostgreSQL / SQLite")]
+    B -->|New File| C["Docling Layout Parser (Markdown)"]
+    C --> D["Pydantic AI Agent (Gemini / OpenAI / DeepSeek)"]
+    D --> E{"Deterministic Decimal Audit Gate"}
+    E -->|Math Error - 1x Retry| D
+    E -->|Pass and Unique| F["Approved"]
+    E -->|Mismatch or Low Confidence| H["Needs Review (HITL Queue)"]
     F --> G
     H --> G
-    H -- "Human Review + Note" --> F
+    H -->|Human Approve + Note| F
 ```
 
 ---
