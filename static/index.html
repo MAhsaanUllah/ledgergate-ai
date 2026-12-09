@@ -780,13 +780,40 @@
           this.mcpCopied = true;
           setTimeout(() => { this.mcpCopied = false; }, 1800);
         },
-        toggleConnector(c) {
-          c.connected = !c.connected;
-          this.pushLog(
-            c.connected ? 'info' : 'warn',
-            `MCP ${c.name} ${c.connected ? 'Connected' : 'Disconnected'}`,
-            c.connected ? `${c.name} linked to LedgerGate MCP server` : `${c.name} connector paused`
-          );
+        openConnectorPage(id) {
+          this.activeConnector = id;
+          this.page = 'connections';
+        },
+        saveClient(c) {
+          if (!c.configValue.trim()) {
+            this.lastError = `Enter a valid ${c.fieldLabel} to connect ${c.name}.`;
+            return;
+          }
+          c.connected = true;
+          this.persistConnectors();
+          this.pushLog('info', `${c.name} Connected`, `${c.fieldLabel}: ${c.configValue}`);
+        },
+        disconnectClient(c) {
+          c.connected = false;
+          c.configValue = '';
+          this.persistConnectors();
+          this.pushLog('warn', `${c.name} Disconnected`, 'Configuration cleared');
+        },
+        persistConnectors() {
+          const saved = {};
+          this.mcpClients.forEach((c) => { saved[c.id] = { connected: c.connected, configValue: c.configValue }; });
+          localStorage.setItem('ledgergate_connectors', JSON.stringify(saved));
+        },
+        loadConnectors() {
+          try {
+            const saved = JSON.parse(localStorage.getItem('ledgergate_connectors') || '{}');
+            this.mcpClients.forEach((c) => {
+              if (saved[c.id]) {
+                c.connected = Boolean(saved[c.id].connected && saved[c.id].configValue);
+                c.configValue = saved[c.id].configValue || '';
+              }
+            });
+          } catch (_) {}
         },
         pushLog(level, title, detail) {
           this.logs.unshift({
@@ -808,6 +835,7 @@
         },
 
         async init() {
+          this.loadConnectors();
           await this.checkHealth();
           await this.fetchInvoices();
           setInterval(() => this.checkHealth(), 15000);
