@@ -1,57 +1,140 @@
+<div align="center">
+
+<img src="static/logo.svg" alt="LedgerGate Logo" width="68" height="68" />
+
 # LedgerGate (`ledgergate-ai`)
 
-Zero-blind-trust **Accounts Payable (AP) Invoice Extraction & Deterministic Financial Audit Pipeline** built with **FastAPI**, **Docling**, **Pydantic AI**, **SQLAlchemy 2.x**, **MCP**, and a single-file **Tailwind + Alpine.js** ERP dashboard.
+**Zero-Blind-Trust Accounts Payable Extraction & Deterministic Financial Audit Engine**
+
+[![CI](https://github.com/MAhsaanUllah/ledgergate-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/MAhsaanUllah/ledgergate-ai/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.130%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docling](https://img.shields.io/badge/Parser-IBM%20Docling-0F62FE)](https://github.com/DS4SD/docling)
+[![Pydantic AI](https://img.shields.io/badge/Extraction-Pydantic%20AI-E92063?logo=pydantic&logoColor=white)](https://ai.pydantic.dev/)
+[![MCP Ready](https://img.shields.io/badge/MCP-Server%20Ready-18181B)](app/mcp_server.py)
+[![Tests](https://img.shields.io/badge/Pytest-14%20passed-10B981?logo=pytest&logoColor=white)](tests/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-zinc.svg)](https://opensource.org/licenses/MIT)
+
+</div>
 
 ---
 
-## Architecture
+## Why LedgerGate Exists
 
-```text
-[Web UI / Bulk Upload / n8n / MCP Client]
-                 │  POST /api/v1/extract (PDF / PNG / JPG)
-                 ▼
-  1. SHA-256 Idempotency (app/main.py) -> Returns cached record on exact duplicate file
-  2. Docling (app/parser.py)           -> Layout & table-aware Markdown
-  3. Pydantic AI (app/extractor.py)    -> Typed InvoiceExtraction (Gemini / OpenAI / DeepSeek BYOK)
-  4. Audit Gate (app/validator.py)     -> Deterministic Decimal math (0.01) + confidence (>= 0.85)
-  5. Autonomous 1x Retry               -> Feeds exact math errors back to LLM before HITL
-  6. Duplicate Check + Persistence     -> PostgreSQL (Docker) / SQLite (local & CI)
-                 │
-                 ├──► status = "approved"     -> Ledger / CSV Export
-                 └──► status = "needs_review" -> Exception Queue -> Human Approve + Audit Trail
+Most "AI invoice extractors" are thin `PyPDF2 -> LLM -> Database` wrappers. In real accounting workflows, **LLMs are probabilistic** — a single hallucinated digit silently corrupts financial ledgers.
+
+**LedgerGate separates probabilistic extraction from deterministic financial verification:**
+
+| Failure Mode in Naive LLM Pipelines | How LedgerGate Solves It |
+| --- | --- |
+| Multi-column PDF tables & scans break `PyPDF2` | **IBM Docling** layout + table structure recognition -> clean Markdown |
+| Raw `json.loads()` breaks on malformed LLM responses | **Pydantic AI** enforces strict typed `InvoiceExtraction` v2 contracts |
+| LLM hallucinates `100.00 + 12.50 = 115.00` | **Deterministic `Decimal` Audit Gate** checks every line item, subtotal, and total (`±0.01`) |
+| Minor extraction slip immediately bothers a human | **Autonomous 1x Self-Correction Retry** feeds exact math errors back to the LLM |
+| Re-uploading the same PDF burns LLM tokens twice | **SHA-256 File Idempotency** returns the cached DB record immediately (`0` LLM cost) |
+| Same invoice submitted under a different filename | **Duplicate Invoice Detection** flags matching `vendor_name + invoice_number` |
+| Unverified overrides destroy audit compliance | **Human-in-the-Loop (HITL) Exception Queue** records UTC `approved_at` + `reviewer_note` |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    A["PDF / PNG / JPG<br/>Web UI · n8n · MCP"] --> B["SHA-256 Hash Check<br/>(Idempotency Cache)"]
+    B -- "Cache Hit" --> G[("PostgreSQL / SQLite")]
+    B -- "New File" --> C["Docling Parser<br/>(Layout -> Markdown)"]
+    C --> D["Pydantic AI Agent<br/>(Gemini / OpenAI / DeepSeek)"]
+    D --> E{"Deterministic Audit Gate<br/>Decimal Math + Confidence >= 0.85"}
+    E -- "Math Mismatch (1x)" --> D
+    E -- "Pass + Unique" --> F["Status: approved"]
+    E -- "Fail / Low Conf / Duplicate" --> H["Status: needs_review<br/>(HITL Exception Queue)"]
+    F --> G
+    H --> G
+    H -- "Human Review + Note" --> F
 ```
 
-## Key Features
-- **Zero Blind Trust:** Pure Python `Decimal` math verifies every line item, subtotal, and grand total.
-- **Autonomous Self-Correction:** 1x feedback-driven LLM retry on math mismatch before routing to humans.
-- **SHA-256 Idempotency & Duplicate Detection:** Zero wasted LLM calls on re-uploaded files; flags duplicate `vendor + invoice_number`.
-- **Multi-Provider BYOK:** Supports `google-gla:gemini-2.5-flash`, `openai:gpt-4o-mini`, and `deepseek:deepseek-chat` via `.env` or browser-memory Settings modal.
-- **Reviewer Audit Trail & CSV Export:** Captures `approved_at` UTC timestamp + `reviewer_note`, with 1-click CSV export.
-- **MCP Server:** Exposes `extract_invoice_file`, `list_invoices`, and `approve_invoice` to Claude Code, Cursor, and Antigravity.
+---
+
+## Core Capabilities
+
+- **ERP-Grade Zero-Build Dashboard (`static/index.html`):** Mercury/Linear hairline light-mode UI built with Tailwind CSS + Alpine.js (no Node/React build bloat). Includes bulk drag-and-drop upload, live 4-stage pipeline stepper, right-side Audit Inspector & `/health` telemetry logs, Connections setup view, and one-click CSV export.
+- **Multi-Provider BYOK (Bring Your Own Key):** Run via `.env` or browser-memory session headers (`X-LLM-Model`, `X-LLM-API-Key`) across **Google Gemini (`gemini-2.5-flash`)**, **OpenAI (`gpt-4o-mini`)**, and **DeepSeek (`deepseek-chat`)**.
+- **Native MCP Server (`app/mcp_server.py`):** Exposes `extract_invoice_file`, `list_invoices`, and `approve_invoice` directly to **Claude Code**, **Cursor**, and **Antigravity**.
+- **Webhook & Automation Security:** Optional `X-API-Key` header guard for headless **n8n / Gmail / Google Sheets / Slack** workflows.
 
 ---
 
-## Quick Start (Local)
+## Repository Structure
+
+```text
+ledgergate-ai/
+├── app/
+│   ├── main.py          # FastAPI REST endpoints, SHA-256 idempotency, 1x retry, CSV export
+│   ├── config.py        # Pydantic BaseSettings (.env configuration)
+│   ├── db.py            # SQLAlchemy 2.x engine & InvoiceModel (PostgreSQL / SQLite)
+│   ├── schemas.py       # Strict Pydantic v2 input/output contracts
+│   ├── parser.py        # Docling PDF/Image -> Markdown wrapper
+│   ├── extractor.py     # Pydantic AI typed extractor + multi-provider BYOK routing
+│   ├── validator.py     # Pure-Python Decimal math & confidence router
+│   └── mcp_server.py    # MCPServer tools for Claude Code / Cursor / Antigravity
+├── static/
+│   ├── index.html       # Single-file ERP SaaS workspace (Tailwind + Alpine.js)
+│   └── logo.svg         # Vector brand mark & favicon
+├── evals/
+│   ├── generate_data.py # Generates 30 synthetic labelled invoice PDFs + ground-truth JSONs
+│   └── run_eval.py      # Computes Field-Level Precision, Recall, F1, and Latency
+├── tests/
+│   ├── test_validator.py # Unit tests for deterministic math & tolerance routing
+│   └── test_api.py       # Integration tests (idempotency, 1x retry, duplicates, audit trail)
+├── docs/
+│   ├── SPEC.md          # Functional requirements & API contracts
+│   ├── ARCHITECTURE.md  # System data flow & failure modes
+│   ├── TASKS.md         # Agile sprint backlog (Epics -> User Stories)
+│   └── PROJECT_REPORT.md # Executive engineering summary
+├── docker-compose.yml   # Production stack: FastAPI + PostgreSQL 16 (with healthchecks)
+├── Dockerfile           # Python 3.11-slim container image
+└── .github/workflows/ci.yml # Automated Ruff lint + Pytest suite on every push
+```
+
+---
+
+## Quick Start
+
+### Option 1: Docker Compose (FastAPI + PostgreSQL 16)
+```bash
+cp .env.example .env
+# Add your GEMINI_API_KEY (or OPENAI_API_KEY / DEEPSEEK_API_KEY) in .env
+docker compose up --build
+```
+
+### Option 2: Local Python (Zero-Config SQLite Fallback)
 ```bash
 cp .env.example .env
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
-Open `http://127.0.0.1:8000` (ERP Dashboard) or `http://127.0.0.1:8000/docs` (Swagger API).
+- **ERP Dashboard:** `http://127.0.0.1:8000`
+- **Interactive OpenAPI Docs:** `http://127.0.0.1:8000/docs`
 
-## Docker Compose (FastAPI + PostgreSQL)
-```bash
-docker compose up --build
-```
+---
 
-## Tests & Evaluation Harness
-```bash
-python -m pytest -v
-python evals/generate_data.py
-python evals/run_eval.py
-```
+## REST API Contract
 
-## MCP Server (Claude Code / Cursor / Antigravity)
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Liveness check (`{"status": "ok"}`) |
+| `POST` | `/api/v1/extract` | Upload PDF/PNG/JPG (`multipart/form-data`), parse, audit, and persist (`201 Created`) |
+| `GET` | `/api/v1/invoices` | List invoices (optional `?status=approved` or `?status=needs_review`) |
+| `GET` | `/api/v1/invoices/export.csv` | Stream ledger records as CSV for Excel / Google Sheets / ERP import |
+| `PATCH` | `/api/v1/invoices/{id}/approve` | Approve an exception record with UTC `approved_at` and optional `reviewer_note` |
+
+---
+
+## MCP Server Integration (Claude Code / Cursor / Antigravity)
+
+Add LedgerGate to your MCP client configuration:
+
 ```json
 {
   "mcpServers": {
@@ -62,3 +145,29 @@ python evals/run_eval.py
   }
 }
 ```
+
+Exposed MCP tools:
+- `extract_invoice_file(file_path)` — Parse, extract, audit, and persist a local invoice file.
+- `list_invoices(status)` — Query `approved` or `needs_review` records.
+- `approve_invoice(invoice_id)` — Approve a flagged invoice into the ledger.
+
+---
+
+## Testing & Evaluation Harness
+
+Run the unit and integration test suite (`14` tests, zero live LLM keys required):
+```bash
+ruff check --select E,F,I --ignore E501 app tests evals
+python -m pytest -v
+```
+
+Generate the 30-invoice synthetic golden dataset and benchmark Field-Level Precision, Recall, F1, and Latency with your configured `MODEL_NAME`:
+```bash
+python evals/generate_data.py
+python evals/run_eval.py
+```
+
+---
+
+## License
+MIT
