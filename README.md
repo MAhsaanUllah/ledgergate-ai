@@ -21,3 +21,15 @@ python -m pytest -v
 python evals/generate_data.py
 python evals/run_eval.py
 ```
+
+## MCP Server (Claude Code / Cursor / Agents)
+```json
+{
+  "mcpServers": {
+    "ledgergate": {
+      "command": "python",
+      "args": ["-m", "app.mcp_server"]
+    }
+  }
+}
+```
