@@ -377,6 +377,8 @@
         <div>
           <label class="block text-xs font-medium text-zinc-700">LLM Model</label>
           <select x-model="llmModel" class="mt-1 w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs focus:border-zinc-950 focus:outline-none">
+            <option value="ollama:qwen3.5:4b">ollama:qwen3.5:4b (Local Ollama — Free)</option>
+            <option value="ollama:gemma4:e2b">ollama:gemma4:e2b (Local Ollama — Free)</option>
             <option value="google-gla:gemini-2.5-flash">google-gla:gemini-2.5-flash (Gemini)</option>
             <option value="openai:gpt-4o-mini">openai:gpt-4o-mini (OpenAI)</option>
             <option value="deepseek:deepseek-chat">deepseek:deepseek-chat (DeepSeek)</option>
@@ -517,7 +519,7 @@
         activeConnector: '',
         apiKey: '',
         openaiKey: '',
-        llmModel: 'google-gla:gemini-2.5-flash',
+        llmModel: 'ollama:qwen3.5:4b',
         showSettings: false,
         settingsTab: 'keys',
         mcpCopied: false,
@@ -556,10 +558,8 @@
         headers() {
           const h = {};
           if (this.apiKey) h['X-API-Key'] = this.apiKey;
-          if (this.openaiKey) {
-            h['X-LLM-API-Key'] = this.openaiKey;
-            h['X-LLM-Model'] = this.llmModel;
-          }
+          if (this.llmModel) h['X-LLM-Model'] = this.llmModel;
+          if (this.openaiKey) h['X-LLM-API-Key'] = this.openaiKey;
           return h;
         },
         formatMoney(v) { return `$${Number(v).toFixed(2)}`; },
