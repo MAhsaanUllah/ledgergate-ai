@@ -1,24 +1,19 @@
 <div align="center">
-
-<img src="static/logo.svg" alt="LedgerGate Logo" width="68" height="68" />
-
-# LedgerGate (`ledgergate-ai`)
-
-**Zero-Blind-Trust Accounts Payable Extraction & Deterministic Financial Audit Engine**
-
-[![CI](https://github.com/MAhsaanUllah/ledgergate-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/MAhsaanUllah/ledgergate-ai/actions/workflows/ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.130%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Docling](https://img.shields.io/badge/Parser-IBM%20Docling-0F62FE)](https://github.com/DS4SD/docling)
-[![Pydantic AI](https://img.shields.io/badge/Extraction-Pydantic%20AI-E92063?logo=pydantic&logoColor=white)](https://ai.pydantic.dev/)
-[![MCP Ready](https://img.shields.io/badge/MCP-Server%20Ready-18181B)](app/mcp_server.py)
-[![Tests](https://img.shields.io/badge/Pytest-14%20passed-10B981?logo=pytest&logoColor=white)](tests/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-zinc.svg)](https://opensource.org/licenses/MIT)
-
-<br />
-
-<img src="docs/dashboard_preview.png" alt="LedgerGate ERP Dashboard Preview" width="100%" />
-
+  <img src="static/logo.svg" alt="LedgerGate Logo" width="68" height="68" />
+  <h1>LedgerGate (<code>ledgergate-ai</code>)</h1>
+  <p><strong>Zero-Blind-Trust Accounts Payable Extraction &amp; Deterministic Financial Audit Engine</strong></p>
+  <p>
+    <a href="https://github.com/MAhsaanUllah/ledgergate-ai/actions/workflows/ci.yml"><img src="https://github.com/MAhsaanUllah/ledgergate-ai/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
+    <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.130%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+    <a href="https://github.com/DS4SD/docling"><img src="https://img.shields.io/badge/Parser-IBM%20Docling-0F62FE" alt="Docling" /></a>
+    <a href="https://ai.pydantic.dev/"><img src="https://img.shields.io/badge/Extraction-Pydantic%20AI-E92063?logo=pydantic&logoColor=white" alt="Pydantic AI" /></a>
+    <a href="app/mcp_server.py"><img src="https://img.shields.io/badge/MCP-Server%20Ready-18181B" alt="MCP Ready" /></a>
+    <a href="tests/"><img src="https://img.shields.io/badge/Pytest-14%20passed-10B981?logo=pytest&logoColor=white" alt="Pytest 14 passed" /></a>
+    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-71717a.svg" alt="License: MIT" /></a>
+  </p>
+  <br />
+  <img src="docs/dashboard_preview.png" alt="LedgerGate ERP Dashboard Preview" width="100%" />
 </div>
 
 ---
