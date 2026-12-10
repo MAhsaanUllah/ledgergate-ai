@@ -15,6 +15,10 @@
 [![Tests](https://img.shields.io/badge/Pytest-14%20passed-10B981?logo=pytest&logoColor=white)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-zinc.svg)](https://opensource.org/licenses/MIT)
 
+<br />
+
+<img src="docs/dashboard_preview.png" alt="LedgerGate ERP Dashboard Preview" width="100%" />
+
 </div>
 
 ---
