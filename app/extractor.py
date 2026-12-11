@@ -17,14 +17,18 @@ SYSTEM_PROMPT = (
 def build_extractor_agent(model_name: str | None = None) -> Any:
     """Create a Pydantic AI agent configured to output typed InvoiceExtraction."""
     from pydantic_ai import Agent, NativeOutput
+    from pydantic_ai.settings import ModelSettings
 
     settings = get_settings()
     resolved = model_name or settings.model_name
-    out_type = NativeOutput(InvoiceExtraction) if resolved.startswith("ollama:") else InvoiceExtraction
+    is_local = resolved.startswith("ollama:")
+    out_type = NativeOutput(InvoiceExtraction) if is_local else InvoiceExtraction
     return Agent(
         model=resolved,
         output_type=out_type,
-        retries=2,
+        # Small local models are flaky on structured output: retry more and sample greedily.
+        retries=4 if is_local else 2,
+        model_settings=ModelSettings(temperature=0.0, seed=0) if is_local else None,
         system_prompt=SYSTEM_PROMPT,
     )
 

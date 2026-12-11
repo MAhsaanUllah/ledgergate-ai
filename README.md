@@ -9,12 +9,22 @@
     <a href="https://github.com/DS4SD/docling"><img src="https://img.shields.io/badge/Parser-IBM%20Docling-0F62FE" alt="Docling" /></a>
     <a href="https://ai.pydantic.dev/"><img src="https://img.shields.io/badge/Extraction-Pydantic%20AI-E92063?logo=pydantic&logoColor=white" alt="Pydantic AI" /></a>
     <a href="app/mcp_server.py"><img src="https://img.shields.io/badge/MCP-Server%20Ready-18181B" alt="MCP Ready" /></a>
-    <a href="tests/"><img src="https://img.shields.io/badge/Pytest-14%20passed-10B981?logo=pytest&logoColor=white" alt="Pytest 14 passed" /></a>
+    <a href="tests/"><img src="https://img.shields.io/badge/Pytest-15%20passed-10B981?logo=pytest&logoColor=white" alt="Pytest 15 passed" /></a>
     <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-71717a.svg" alt="License: MIT" /></a>
   </p>
   <br />
   <img src="docs/dashboard_preview.png" alt="LedgerGate ERP Dashboard Preview" width="100%" />
 </div>
+
+---
+
+## Demo
+
+<div align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo_preview.gif" alt="LedgerGate demo: upload, deterministic audit, human approval, CSV export" width="100%" /></a>
+</div>
+
+Upload → Docling parse → typed Pydantic AI extraction → deterministic `Decimal` audit → human approval in the exception queue → CSV export. Recorded locally with `gemma2:2b` via Ollama; the full 78-second video is in [`docs/demo.mp4`](docs/demo.mp4).
 
 ---
 
@@ -90,7 +100,13 @@ ledgergate-ai/
 │   ├── SPEC.md          # Functional requirements & API contracts
 │   ├── ARCHITECTURE.md  # System data flow & failure modes
 │   ├── TASKS.md         # Agile sprint backlog (Epics -> User Stories)
-│   └── PROJECT_REPORT.md # Executive engineering summary
+│   ├── PROJECT_REPORT.md # Executive engineering summary
+│   ├── demo.mp4         # 78 s end-to-end demo (1080p)
+│   └── demo_preview.gif # README preview of the demo
+├── demo/
+│   ├── record_demo.py   # Playwright screencast with in-page captions
+│   ├── make_cards.py    # Renders the intro/outro title cards
+│   └── build_video.py   # ffmpeg speed-up, crossfades, and GIF export
 ├── docker-compose.yml   # Production stack: FastAPI + PostgreSQL 16 (with healthchecks)
 ├── Dockerfile           # Python 3.11-slim container image
 └── .github/workflows/ci.yml # Automated Ruff lint + Pytest suite on every push
@@ -153,7 +169,7 @@ Exposed MCP tools:
 
 ## Testing & Evaluation Harness
 
-Run the unit and integration test suite (`14` tests, zero live LLM keys required):
+Run the unit and integration test suite (`15` tests, zero live LLM keys required):
 ```bash
 ruff check --select E,F,I --ignore E501 app tests evals
 python -m pytest -v
@@ -162,8 +178,10 @@ python -m pytest -v
 Generate the 30-invoice synthetic golden dataset and benchmark Field-Level Precision, Recall, F1, and Latency with your configured `MODEL_NAME`:
 ```bash
 python evals/generate_data.py
-python evals/run_eval.py
+python -m evals.run_eval
 ```
+
+> Measured in this repo with local `ollama:gemma2:2b` (30 synthetic invoices): F1 `1.000` for `vendor_name`, `invoice_number`, `invoice_date`, `subtotal`, and `total_amount`; F1 `0.600` for `tax`; average latency `3.25 s/invoice`. Re-run the command above with a cloud model for your own numbers — nothing in this README is hardcoded from that run.
 
 ---
 

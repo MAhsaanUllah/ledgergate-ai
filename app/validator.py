@@ -28,7 +28,11 @@ def validate_invoice(
             )
         items_sum += item.total_price
 
-    if extraction.items and abs(items_sum - extraction.subtotal) > tolerance:
+    if not extraction.items and extraction.subtotal > tolerance:
+        errors.append(
+            f"No line items extracted: subtotal {extraction.subtotal:.2f} has no itemized breakdown."
+        )
+    elif extraction.items and abs(items_sum - extraction.subtotal) > tolerance:
         errors.append(
             f"Subtotal mismatch: sum(items) = {items_sum:.2f}, got {extraction.subtotal:.2f}."
         )

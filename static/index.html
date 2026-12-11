@@ -377,8 +377,9 @@
         <div>
           <label class="block text-xs font-medium text-zinc-700">LLM Model</label>
           <select x-model="llmModel" class="mt-1 w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs focus:border-zinc-950 focus:outline-none">
-            <option value="ollama:qwen3.5:4b">ollama:qwen3.5:4b (Local Ollama — Free)</option>
-            <option value="ollama:gemma4:e2b">ollama:gemma4:e2b (Local Ollama — Free)</option>
+            <option value="">Server default (MODEL_NAME in .env)</option>
+            <option value="ollama:gemma2:2b">ollama:gemma2:2b (Local Ollama — Free)</option>
+            <option value="ollama:qwen3.5:4b">ollama:qwen3.5:4b (Local Ollama — needs 8GB+ RAM)</option>
             <option value="google-gla:gemini-2.5-flash">google-gla:gemini-2.5-flash (Gemini)</option>
             <option value="openai:gpt-4o-mini">openai:gpt-4o-mini (OpenAI)</option>
             <option value="deepseek:deepseek-chat">deepseek:deepseek-chat (DeepSeek)</option>
@@ -519,7 +520,7 @@
         activeConnector: '',
         apiKey: '',
         openaiKey: '',
-        llmModel: 'ollama:qwen3.5:4b',
+        llmModel: '',
         showSettings: false,
         settingsTab: 'keys',
         mcpCopied: false,

@@ -71,6 +71,13 @@ def test_subtotal_mismatch_routes_to_needs_review() -> None:
     assert any("Subtotal mismatch" in err for err in result.validation_errors)
 
 
+def test_missing_line_items_routes_to_needs_review() -> None:
+    invoice = _valid_invoice(items=[])
+    result = validate_invoice(invoice)
+    assert result.status == "needs_review"
+    assert any("No line items extracted" in err for err in result.validation_errors)
+
+
 def test_total_mismatch_routes_to_needs_review() -> None:
     invoice = _valid_invoice(total_amount=Decimal("150.00"))
     result = validate_invoice(invoice)

@@ -31,3 +31,7 @@ evals/results.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Demo build artifacts
+demo/raw/
+
