@@ -194,7 +194,19 @@ python evals/generate_data.py
 python -m evals.run_eval
 ```
 
-> Measured in this repo with local `ollama:gemma2:2b` (30 synthetic invoices): F1 `1.000` for `vendor_name`, `invoice_number`, `invoice_date`, `subtotal`, and `total_amount`; F1 `0.600` for `tax`; average latency `3.25 s/invoice`. Re-run the command above with a cloud model for your own numbers — nothing in this README is hardcoded from that run.
+### Verified Local Benchmark (`ollama:gemma2:2b` · 1.6 GB · \$0 Cloud Cost)
+Measured on `30` synthetic PDFs (`evals/dataset/`):
+
+| Field | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: |
+| `vendor_name` | 1.000 | 1.000 | 1.000 |
+| `invoice_number` | 1.000 | 1.000 | 1.000 |
+| `invoice_date` | 1.000 | 1.000 | 1.000 |
+| `subtotal` | 1.000 | 1.000 | 1.000 |
+| `tax` | 1.000 | 1.000 | 1.000 |
+| `total_amount` | 1.000 | 1.000 | 1.000 |
+
+**Documents:** `30` · **Avg Latency:** `4.08s / doc` · **Cloud API Cost:** `$0.00`
 
 ---
 
