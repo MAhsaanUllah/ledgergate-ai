@@ -7,10 +7,13 @@ from app.schemas import InvoiceExtraction
 
 SYSTEM_PROMPT = (
     "You are a precision financial document extraction agent. "
-    "Given an invoice converted to Markdown, extract all fields into the exact "
-    "InvoiceExtraction schema. Use ISO-8601 dates (YYYY-MM-DD). "
-    "Strip '$' and commas from all money fields (for example '$240.00' -> '240.00', never 0 when a non-zero price is shown). "
-    "Provide an honest confidence_score between 0.0 and 1.0."
+    "Extract all invoice fields into the exact InvoiceExtraction JSON schema. "
+    "Rules: "
+    "1) Use ISO-8601 dates (YYYY-MM-DD). "
+    "2) Strip '$' and commas from all numbers (e.g. '$166.00' -> '166.00'). "
+    "3) Always extract 'tax' when present (never 0 if Tax is shown). "
+    "4) Always extract every line item into 'items' with description, quantity, unit_price, and total_price. "
+    "5) Provide an honest confidence_score between 0.0 and 1.0."
 )
 
 
