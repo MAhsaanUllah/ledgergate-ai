@@ -145,16 +145,29 @@ uvicorn app.main:app --reload
 
 ---
 
-## MCP Server Integration (Claude Code / Cursor / Antigravity)
+## MCP Server (Claude Code / Cursor / Antigravity)
 
-Add LedgerGate to your MCP client configuration:
-
+**Option A — Local Python (`local.db`):**
 ```json
 {
   "mcpServers": {
     "ledgergate": {
       "command": "python",
-      "args": ["-m", "app.mcp_server"]
+      "args": ["-m", "app.mcp_server"],
+      "cwd": "/path/to/ledgergate-ai"
+    }
+  }
+}
+```
+
+**Option B — Docker Compose (`PostgreSQL`):**
+```json
+{
+  "mcpServers": {
+    "ledgergate": {
+      "command": "docker",
+      "args": ["compose", "exec", "-i", "api", "python", "-m", "app.mcp_server"],
+      "cwd": "/path/to/ledgergate-ai"
     }
   }
 }
