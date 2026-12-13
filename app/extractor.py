@@ -38,6 +38,12 @@ def _env_var_for_model(model: str) -> str:
         return "OLLAMA_API_KEY"
     if model.startswith(("google-gla:", "gemini")):
         return "GEMINI_API_KEY"
+    if model.startswith("anthropic:"):
+        return "ANTHROPIC_API_KEY"
+    if model.startswith("groq:"):
+        return "GROQ_API_KEY"
+    if model.startswith("openrouter:"):
+        return "OPENROUTER_API_KEY"
     if model.startswith("deepseek:"):
         return "DEEPSEEK_API_KEY"
     return "OPENAI_API_KEY"
