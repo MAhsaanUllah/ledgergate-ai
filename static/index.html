@@ -575,6 +575,14 @@
           this.showToast('MCP JSON copied');
           setTimeout(() => { this.mcpCopied = false; }, 1800);
         },
+        async copyConnectorGuide(c) {
+          const isMcp = ['claude', 'antigravity', 'cursor'].includes(c.id);
+          const text = isMcp
+            ? this.mcpConfigJson
+            : `POST ${window.location.origin}/api/v1/extract\nHeader: X-API-Key: ${this.apiKey || '<YOUR_API_KEY>'}\nBody: multipart/form-data (file)`;
+          await navigator.clipboard.writeText(text);
+          this.showToast(`${c.name} setup copied`);
+        },
         openConnectorPage(id) { this.activeConnector = id; this.page = 'connections'; },
         saveClient(c) {
           if (!c.configValue.trim()) { this.lastError = `Enter ${c.fieldLabel} for ${c.name}.`; return; }
