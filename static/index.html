@@ -203,8 +203,10 @@
                   </div>
                 </div>
                 <div class="mt-4 flex items-center justify-between pt-2">
-                  <button x-show="c.connected" @click="disconnectClient(c)" class="text-xs text-rose-600 hover:underline">Disconnect</button>
-                  <span x-show="!c.connected" class="font-mono text-[10px] text-zinc-400">local</span>
+                  <div class="flex items-center gap-2.5">
+                    <button x-show="c.connected" @click="disconnectClient(c)" class="text-xs text-rose-600 hover:underline">Disconnect</button>
+                    <button @click="copyConnectorGuide(c)" class="text-xs font-medium text-zinc-500 hover:text-zinc-950 hover:underline">Copy Setup</button>
+                  </div>
                   <button @click="saveClient(c)" class="rounded-md bg-zinc-950 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-800" x-text="c.connected ? 'Update' : 'Connect'"></button>
                 </div>
               </div>
